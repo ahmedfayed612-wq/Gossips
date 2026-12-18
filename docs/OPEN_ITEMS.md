@@ -42,4 +42,4 @@ Nothing on this list was invented as fact; it is shown as demo data until confir
 - [ ] Playwright e2e and Lighthouse runs on a real mid-range Android phone.
 - [ ] Neon Realtime transport instead of polling.
 - [ ] Custom domain, then add it to Neon Auth trusted domains.
-- [ ] Remove the demo order G-101 and demo staff accounts before going live.
+- [ ] Remove the demo orders (G-101 local test, G-102 deploy check) and demo staff accounts before going live.

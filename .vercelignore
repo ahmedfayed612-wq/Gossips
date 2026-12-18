@@ -1,0 +1,8 @@
+.env*
+!.env.example
+*.local.json
+.neon
+.next
+node_modules
+tests
+docs/brand-reference
