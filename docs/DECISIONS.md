@@ -63,3 +63,7 @@ content half-visible while scrolling and read as template motion.
 **D-017 · All-caps micro-copy only where their posters use it.** The tracked uppercase style (`.micro`) is kept for
 the four-corner poster frames, printed QR cards and the footer line. Everything else uses sentence-case `.label`.
 Buttons put the action first and the price on the far side ("Add to order … EGP 110") instead of joining them with dots.
+
+**D-018 · Server functions run in Frankfurt (`fra1`).** Set in `vercel.json`. The Neon database is in
+aws-eu-central-1 (Frankfurt); Vercel's default (Washington, `iad1`) put an ocean between every query and the
+database. Frankfurt is also the closest Vercel region to Egypt. If the database ever moves, move this with it.
