@@ -1,0 +1,11 @@
+{
+  "name": "Gossips Staff",
+  "short_name": "Gossips",
+  "start_url": "/ar/admin",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F7F2EE",
+  "theme_color": "#EAB3BB",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

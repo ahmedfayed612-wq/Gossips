@@ -1,0 +1,200 @@
+@import "tailwindcss";
+
+/*
+ * GO&SIPS design tokens, sampled from their Instagram (docs/brand-reference/).
+ * Colours are backgrounds and fields. Text is always ink (or cream on dark photos).
+ * Contrast of every pair in use is checked by tests/contrast.test.ts.
+ */
+:root {
+  --gs-blush: #eab3bb; /* brand pink: logo, active states, loyalty. Sparingly. */
+  --gs-cream: #ead5d3; /* wordmark, light surfaces */
+  --gs-paper: #f7f2ee; /* main background */
+  --gs-sage: #b0b49a; /* cups, secondary surfaces, seasonal panels */
+  --gs-sand: #ded0b1; /* poster backgrounds, cards */
+  --gs-taupe: #988a77; /* photo-grade neutral; NOT for text on light backgrounds */
+  --gs-ink: #2b2522; /* all body and UI text */
+  --gs-ink-soft: #5a504a; /* secondary text, AA on paper/sand */
+  --gs-sage-deep: #5c6148; /* display headlines only ("GO FAST. SIP SLOW."), darkened sage that passes AA */
+  --gs-raspberry: #cd4a69; /* handwritten Arabic accent only (sampled from 07) */
+  --gs-line: color-mix(in oklab, var(--gs-ink) 14%, transparent);
+  --season-accent: #d9772b; /* set per season; used only on season elements */
+
+  /* One token for the display face: swap in the licensed Gossips font here. */
+  --font-display: var(--font-unbounded);
+  --font-serif: var(--font-instrument-serif);
+  --font-ui-latin: var(--font-manrope);
+  --font-ui-arabic: var(--font-alexandria);
+
+  --ease-slow: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-brand: 800ms;
+  --dur-fast: 160ms;
+}
+
+@theme inline {
+  --color-blush: var(--gs-blush);
+  --color-cream: var(--gs-cream);
+  --color-paper: var(--gs-paper);
+  --color-sage: var(--gs-sage);
+  --color-sand: var(--gs-sand);
+  --color-taupe: var(--gs-taupe);
+  --color-ink: var(--gs-ink);
+  --color-ink-soft: var(--gs-ink-soft);
+  --color-sage-deep: var(--gs-sage-deep);
+  --color-raspberry: var(--gs-raspberry);
+  --color-line: var(--gs-line);
+  --color-season: var(--season-accent);
+  --font-display: var(--font-display);
+  --font-serif: var(--font-serif);
+  --font-sans: var(--font-ui-latin), var(--font-ui-arabic), system-ui, sans-serif;
+  --font-arabic: var(--font-ui-arabic), var(--font-ui-latin), system-ui, sans-serif;
+  --ease-slow: var(--ease-slow);
+}
+
+html {
+  background: var(--gs-paper);
+  color: var(--gs-ink);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+html[lang="ar"] body {
+  font-family: var(--font-arabic);
+}
+body {
+  font-family: var(--font-sans);
+  min-height: 100dvh;
+  font-feature-settings: "tnum" 0;
+}
+
+/* Small all-caps micro-copy, slash-separated, wide tracking (their poster corners). */
+.micro {
+  font-family: var(--font-ui-latin);
+  font-size: 10px;
+  line-height: 1.35;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--gs-ink-soft);
+}
+html[lang="ar"] .micro {
+  font-family: var(--font-ui-arabic);
+  letter-spacing: 0;
+  font-size: 11px;
+}
+.display {
+  font-family: var(--font-display);
+  letter-spacing: 0.02em;
+  font-weight: 500;
+}
+.serif {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+/* Instrument Serif has no Arabic: Arabic editorial labels use Alexandria Light instead. */
+html[lang="ar"] .serif,
+.serif:lang(ar) {
+  font-family: var(--font-ui-arabic);
+  font-weight: 300;
+  letter-spacing: 0;
+}
+
+/* Prices and codes: keep digits stable, isolate direction for mixed RTL/LTR numbers. */
+.num {
+  font-variant-numeric: tabular-nums;
+  unicode-bidi: isolate;
+}
+
+/* Brand layer: slow, eased. */
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity var(--dur-brand) var(--ease-slow),
+    transform var(--dur-brand) var(--ease-slow);
+}
+.reveal.in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Ordering layer: under 200ms, opacity/transform only. */
+.fast {
+  transition:
+    opacity var(--dur-fast) ease-out,
+    transform var(--dur-fast) ease-out;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gs-ink);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+.sheet-up {
+  animation: sheet-up 180ms ease-out;
+}
+
+@keyframes flash {
+  0%,
+  100% {
+    background-color: transparent;
+  }
+  50% {
+    background-color: var(--gs-blush);
+  }
+}
+.flash {
+  animation: flash 900ms ease-in-out 3;
+}
+
+/* Mascot motion (order status). Gentle, no bounce. */
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+.bob {
+  animation: bob 2.4s ease-in-out infinite;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: white;
+  }
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}

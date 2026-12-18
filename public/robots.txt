@@ -1,0 +1,3 @@
+# Private demo until launch.
+User-agent: *
+Disallow: /
