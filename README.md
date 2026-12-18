@@ -29,8 +29,8 @@ npm run test:db     # integration on the Neon "test" branch (.env.test.local): D
 
 ## Deploy (Vercel)
 Live demo: https://gossips-seven.vercel.app (Vercel project `gossips`, team ahmedfayed612-wq's projects).
-Until the GitHub repo is connected, deploy from this folder with `npx vercel deploy --prod` (`.vercelignore` keeps secrets out).
-The Vercel project builds from GitHub `main`. Environment variables on Vercel (Production + Preview):
+Code: https://github.com/ahmedfayed612-wq/Gossips. Every push to `main` deploys to production; other branches get preview
+deployments. Manual deploy from this folder: `npx vercel deploy --prod` (`.vercelignore` keeps secrets out). Environment variables on Vercel (Production + Preview):
 `DATABASE_URL` (app role, pooled), `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET`, `NEXT_PUBLIC_SITE_URL`,
 `DEMO_MODE`, `REALTIME_MODE`. The owner connection string is **never** set on Vercel.
 After a new domain: add it to Neon Auth trusted domains (see `docs/RUNBOOKS.md`).
