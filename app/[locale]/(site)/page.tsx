@@ -6,7 +6,6 @@ import { HeroCup } from "@/components/brand/HeroCup";
 import { LoyaltyCheck } from "@/components/brand/LoyaltyCheck";
 import { PairButton } from "@/components/brand/PairButton";
 import { PollCard } from "@/components/brand/PollCard";
-import { Reveal } from "@/components/brand/Reveal";
 import { SeasonShowcase } from "@/components/brand/SeasonShowcase";
 import { SiteFooter } from "@/components/brand/SiteFooter";
 import { ItemPhoto } from "@/components/order/ItemPhoto";
@@ -76,13 +75,10 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
       {/* 2. This season */}
       {season && seasonItems.length > 0 && (
-        <section className="mx-auto max-w-2xl px-5 py-24">
-          <Reveal>
-            <p className="micro">{t.season.eyebrow}</p>
-            <h2 className="serif mt-2 text-5xl leading-none">{ar ? season.nameAr : season.nameEn}</h2>
-            <p className="mt-3 max-w-sm text-ink-soft">{ar ? season.taglineAr : season.taglineEn}</p>
-          </Reveal>
-          <div className="mt-12">
+        <section className="mx-auto max-w-2xl px-5 pt-20 pb-24">
+          <h2 className="serif text-5xl leading-none">{ar ? season.nameAr : season.nameEn}</h2>
+          <p className="mt-3 max-w-sm text-ink-soft">{ar ? season.taglineAr : season.taglineEn}</p>
+          <div className="mt-2">
             <SeasonShowcase
               locale={locale}
               t={t}
@@ -93,38 +89,37 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             />
           </div>
           {poll && current?.poll && (
-            <Reveal className="mt-16">
+            <div className="mt-16">
               <PollCard locale={locale} t={t} pollId={current.poll.id} question={ar ? current.poll.questionAr : current.poll.questionEn} initial={poll} />
-            </Reveal>
+            </div>
           )}
-          <Link href={`/${locale}/season/${season.slug}`} className="mt-10 inline-flex min-h-11 items-center text-sm underline underline-offset-4">
+          <Link href={`/${locale}/season/${season.slug}`} className="mt-8 inline-flex min-h-11 items-center text-sm underline underline-offset-4">
             {t.season.seeAll}
           </Link>
         </section>
       )}
 
-      {/* 3. Pairings */}
+      {/* 3. Pairings: a drink and something to eat, one tap adds both */}
       {pairs.length > 0 && (
-        <section className="bg-sand/50 py-24">
+        <section className="bg-sand/50 py-20">
           <div className="mx-auto max-w-2xl px-5">
-            <Reveal>
-              <p className="micro">{t.pairs.eyebrow}</p>
-            </Reveal>
-            <ul className="mt-8 space-y-10">
+            <h2 className="serif text-4xl leading-none">{t.pairs.title}</h2>
+            <ul className="mt-8 divide-y divide-line">
               {pairs.map(({ drink, pastry }) => (
-                <Reveal as="li" key={drink.id} className="flex items-center gap-4">
-                  <div className="flex shrink-0 -space-x-4 rtl:space-x-reverse">
-                    <ItemPhoto item={drink} locale={locale} className="size-20 rounded-full ring-4 ring-paper" sizes="80px" />
-                    <ItemPhoto item={pastry} locale={locale} className="size-20 rounded-full ring-4 ring-paper" sizes="80px" />
+                <li key={drink.id} className="flex items-center gap-4 py-5">
+                  <div className="flex shrink-0 gap-1.5">
+                    <ItemPhoto item={drink} locale={locale} className="size-16 rounded-2xl" sizes="64px" />
+                    <ItemPhoto item={pastry} locale={locale} className="size-16 rounded-2xl" sizes="64px" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="serif text-2xl leading-tight">
-                      {ar ? drink.nameAr : drink.nameEn} <span className="text-ink-soft">+</span> {ar ? pastry.nameAr : pastry.nameEn}
-                    </p>
-                    <p className="num text-sm text-ink-soft">{formatEGP(drink.pricePiasters + pastry.pricePiasters, locale)}</p>
+                    <p className="serif text-xl leading-tight">{ar ? drink.nameAr : drink.nameEn}</p>
+                    <p className="serif text-xl leading-tight text-ink-soft">+ {ar ? pastry.nameAr : pastry.nameEn}</p>
+                    <div className="mt-2 flex items-center justify-between gap-3">
+                      <span className="num text-sm">{formatEGP(drink.pricePiasters + pastry.pricePiasters, locale)}</span>
+                      <PairButton drink={drink} pastry={pastry} label={t.pairs.add} done={t.pairs.added} />
+                    </div>
                   </div>
-                  <PairButton drink={drink} pastry={pastry} label={t.pairs.add} done={t.pairs.added} />
-                </Reveal>
+                </li>
               ))}
             </ul>
           </div>
@@ -132,47 +127,43 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       )}
 
       {/* 4. The space */}
-      <section className="mx-auto max-w-2xl px-5 py-24">
-        <Reveal>
-          <p className="micro">{t.space.eyebrow}</p>
-          <h2 className="serif mt-2 text-5xl leading-none">{ar ? b.nameAr : b.nameEn}</h2>
-        </Reveal>
-        <Reveal className="mt-8 grid grid-cols-2 gap-3">
+      <section className="mx-auto max-w-2xl px-5 py-20">
+        <h2 className="serif text-5xl leading-none">{t.space.title}</h2>
+        <div className="mt-8 grid grid-cols-2 gap-3">
           <div className="relative aspect-[3/4] overflow-hidden bg-sand">
             <Image src="/demo/store-interior.webp" alt={ar ? "داخل جوسيبس" : "Inside Gossips"} fill sizes="45vw" className="object-cover" style={{ filter: "saturate(.85) contrast(.92)" }} />
           </div>
           <div className="relative mt-10 aspect-[3/4] overflow-hidden bg-sand">
             <Image src="/demo/pumpkin-cups-bar.webp" alt={ar ? "كوبايتين على البار" : "Two cups at the bar"} fill sizes="45vw" className="object-cover" style={{ filter: "saturate(.85) contrast(.92)" }} />
           </div>
-        </Reveal>
-        <Reveal className="mt-10 grid gap-6 text-sm sm:grid-cols-3">
+        </div>
+        <dl className="mt-10 grid gap-5 sm:grid-cols-3">
           <div>
-            <p className="micro">{t.space.find}</p>
-            <p className="mt-1">{ar ? b.mallNoteAr : b.mallNoteEn}</p>
-            <p className="text-ink-soft">{ar ? b.addressAr : b.addressEn}</p>
+            <dt className="label">{t.space.find}</dt>
+            <dd className="mt-1">{ar ? b.mallNoteAr : b.mallNoteEn}</dd>
+            <dd className="text-sm text-ink-soft">{ar ? b.addressAr : b.addressEn}</dd>
           </div>
           <div>
-            <p className="micro">{t.space.pickup}</p>
-            <p className="mt-1">{ar ? b.pickupPointAr : b.pickupPointEn}</p>
+            <dt className="label">{t.space.pickup}</dt>
+            <dd className="mt-1">{ar ? b.pickupPointAr : b.pickupPointEn}</dd>
           </div>
           <div>
-            <p className="micro">{t.space.hours}</p>
-            <p className="num mt-1" dir="ltr">
+            <dt className="label">{t.space.hours}</dt>
+            <dd className="num mt-1" dir="ltr">
               {b.hours.sat ? `${b.hours.sat[0]} – ${b.hours.sat[1]}` : "—"}
-            </p>
+            </dd>
           </div>
-        </Reveal>
+        </dl>
       </section>
 
-      {/* 5. Sips loyalty teaser */}
-      <section className="bg-blush/60 py-24">
+      {/* 5. Sips loyalty card */}
+      <section className="bg-blush/60 py-20">
         <div className="mx-auto max-w-md px-5">
-          <Reveal className="text-center">
+          <div className="text-center">
             <Mascot mood="ready" className="mx-auto h-28 w-28" />
-            <p className="micro mt-4 text-ink">{t.loyalty.eyebrow}</p>
-            <h2 className="serif mt-2 text-4xl">{t.loyalty.teaser}</h2>
+            <h2 className="serif mt-4 text-4xl">{t.loyalty.teaser}</h2>
             <p className="mt-2 text-sm">{t.loyalty.teaserNote}</p>
-          </Reveal>
+          </div>
           <LoyaltyCheck locale={locale} t={t} goal={LOYALTY_GOAL} />
         </div>
       </section>

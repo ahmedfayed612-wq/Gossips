@@ -49,3 +49,17 @@ illegal state or edit totals after placing. The trade-off is that changes to sta
 
 **D-014 · Two database roles.** `gossips_app` has DML only, cannot read Neon Auth secrets, and cannot update or
 delete history tables. The owner role stays off Vercel.
+
+**D-015 · Drawn items instead of grey placeholders.** Until real photos arrive, every item without a photo is drawn
+(`components/order/DrinkCup.tsx`, recipes in `cup-recipes.ts`): the Gossips clear cup with the drink's own layers
+(cold foam, body, base syrup, printed logo and raspberry line, as in brand reference 04), a juice cup with a straw,
+a branded hot cup, or a pastry on a plate. New items from the dashboard get a drawing from their name. A real photo
+always wins.
+
+**D-016 · One motion moment, no scroll reveals.** The hero cup settles in once on first paint, the drawn cup stays
+until the 3D cup has drawn its first frames, then they crossfade. Section-by-section fade-ins were removed: they left
+content half-visible while scrolling and read as template motion.
+
+**D-017 · All-caps micro-copy only where their posters use it.** The tracked uppercase style (`.micro`) is kept for
+the four-corner poster frames, printed QR cards and the footer line. Everything else uses sentence-case `.label`.
+Buttons put the action first and the price on the far side ("Add to order … EGP 110") instead of joining them with dots.

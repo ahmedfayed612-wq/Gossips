@@ -31,14 +31,20 @@ function canRun3D(): boolean {
  * work before any 3D loads; the scene is fetched after the page is idle.
  */
 export function HeroCup({ scene, children }: { scene: SceneConfig; children: React.ReactNode }) {
-  const [mode, setMode] = useState<"still" | "3d">("still");
+  // want3d: this device gets the scroll story (decided once, right after hydration, so the page
+  // height is settled before anyone scrolls). load: fetch the scene after idle. ready: first frames drawn.
+  const [want3d, setWant3d] = useState(false);
+  const [load, setLoad] = useState(false);
+  const [ready, setReady] = useState(false);
   const [beat3, setBeat3] = useState(false);
   const progress = useRef(0);
   const section = useRef<HTMLElement>(null);
 
   useEffect(() => {
     if (!canRun3D()) return;
-    const start = () => setMode("3d");
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- capability check needs the browser; runs once.
+    setWant3d(true);
+    const start = () => setLoad(true);
     const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
     const go = () => (w.requestIdleCallback ? w.requestIdleCallback(start, { timeout: 2500 }) : setTimeout(start, 1200));
     if (document.readyState === "complete") go();
@@ -46,6 +52,7 @@ export function HeroCup({ scene, children }: { scene: SceneConfig; children: Rea
   }, []);
 
   useEffect(() => {
+    if (!want3d) return;
     const onScroll = () => {
       const el = section.current;
       if (!el) return;
@@ -57,21 +64,23 @@ export function HeroCup({ scene, children }: { scene: SceneConfig; children: Rea
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, [mode]);
+  }, [want3d]);
 
   return (
-    <section ref={section} className={mode === "3d" ? "relative h-[230svh]" : "relative"}>
-      <div className={`${mode === "3d" ? "sticky top-0" : "relative"} flex min-h-[100svh] flex-col overflow-hidden`}>
+    <section ref={section} className={want3d ? "relative h-[230svh]" : "relative"}>
+      <div className={`${want3d ? "sticky top-0" : "relative"} flex min-h-[100svh] flex-col overflow-hidden`}>
         <div className="pointer-events-none absolute inset-x-0 top-[16%] bottom-[33%] flex items-center justify-center">
-          {mode === "3d" ? (
-            <div className="relative h-full w-full max-w-xl">
-              <CupScene scene={scene} progress={progress} onLowFps={() => undefined} />
-              <div className={`absolute start-[56%] top-[6%] w-20 transition-all duration-[900ms] ease-[var(--ease-slow)] ${beat3 ? "translate-y-0 opacity-100" : "-translate-y-6 opacity-0"}`} aria-hidden>
+          {/* The drawn cup is on screen from the first paint; the 3D cup takes over once it has drawn. */}
+          <div className={`cup-in absolute inset-0 flex items-center justify-center transition-opacity duration-[700ms] ${ready ? "opacity-0" : "opacity-100"}`}>
+            <CupStill scene={scene} className="h-full max-h-[60svh] w-auto" />
+          </div>
+          {load && (
+            <div className={`relative h-full w-full max-w-xl transition-opacity duration-[700ms] ${ready ? "opacity-100" : "opacity-0"}`}>
+              <CupScene scene={scene} progress={progress} onReady={() => setReady(true)} />
+              <div className={`absolute start-[58%] top-[2%] w-20 transition-all duration-[900ms] ease-[var(--ease-slow)] ${beat3 ? "translate-y-0 opacity-100" : "-translate-y-6 opacity-0"}`} aria-hidden>
                 <Mascot mood="ready" className="h-20 w-20 text-ink" />
               </div>
             </div>
-          ) : (
-            <CupStill scene={scene} className="h-full max-h-[60svh] w-auto" />
           )}
         </div>
         {children}

@@ -73,8 +73,7 @@ export function OrderStatus({
 
   return (
     <div className="mx-auto max-w-lg px-5 pt-6 pb-16">
-      <p className="micro text-center">{fmt(t.order.title, { code: "" }).trim()}</p>
-      <div className="mt-4 flex flex-col items-center text-center" aria-live="polite">
+      <div className="flex flex-col items-center text-center" aria-live="polite">
         <Mascot mood={mood} className={`h-36 w-36 ${s === "preparing" ? "bob" : ""}`} />
         <h1 className="serif mt-2 text-4xl">{t.order.statuses[s]}</h1>
         {line && <p className="mt-1 text-ink-soft">{line}</p>}
@@ -82,14 +81,14 @@ export function OrderStatus({
 
       {s === "ready" && order.channel !== "dine_in" ? (
         <div className="mt-6 rounded-3xl bg-blush px-6 py-8 text-center">
-          <p className="micro text-ink">{t.order.code}</p>
+          <p className="label text-ink">{t.order.code}</p>
           <p className="display num mt-2 text-6xl" dir="ltr">
             {order.pickupCode}
           </p>
         </div>
       ) : (
         <div className="mt-6 text-center">
-          <p className="micro">{order.tableLabel ? fmt(t.menu.modes.dine_in, { table: order.tableLabel }) : t.order.code}</p>
+          <p className="label">{order.tableLabel ? fmt(t.menu.modes.dine_in, { table: order.tableLabel }) : t.order.code}</p>
           <p className="display num mt-1 text-4xl" dir="ltr">
             {order.pickupCode}
           </p>
@@ -109,7 +108,7 @@ export function OrderStatus({
       </ol>
 
       <section className="mt-10">
-        <h2 className="micro mb-2">{t.order.items}</h2>
+        <h2 className="label mb-2">{t.order.items}</h2>
         <ul className="divide-y divide-line text-sm">
           {order.items.map((it, i) => (
             <li key={i} className="flex justify-between gap-3 py-2">
@@ -129,7 +128,7 @@ export function OrderStatus({
 
       {order.stamps !== null && (
         <section className="mt-8 rounded-2xl bg-sand/60 p-5">
-          <h2 className="micro">{t.order.stamps}</h2>
+          <h2 className="label">{t.order.stamps}</h2>
           <div className="mt-3 flex gap-2" aria-label={fmt(t.loyalty.stamps, { n: stamps % loyaltyGoal, goal: loyaltyGoal })}>
             {Array.from({ length: loyaltyGoal }, (_, i) => (
               <span key={i} className={`size-8 rounded-full border ${i < stamps % loyaltyGoal ? "border-ink bg-blush" : "border-line"}`} />

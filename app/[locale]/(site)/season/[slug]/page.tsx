@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { CupStill } from "@/components/brand/CupStill";
 import { FourCorners } from "@/components/brand/FourCorners";
 import { PollCard } from "@/components/brand/PollCard";
-import { Reveal } from "@/components/brand/Reveal";
 import { SeasonShowcase } from "@/components/brand/SeasonShowcase";
 import { SiteFooter } from "@/components/brand/SiteFooter";
 import { DemoBanner } from "@/components/ui/DemoBanner";
@@ -54,9 +53,9 @@ export default async function SeasonPage({ params }: { params: Promise<{ locale:
       <section className="mx-auto max-w-2xl px-5 py-24">
         <SeasonShowcase locale={locale} t={t} items={seasonItems} charmName={ar ? season.charmNameAr : season.charmNameEn} charmsLeft={data.charmsLeft} scene={season.scene} />
         {poll && data.poll && (
-          <Reveal className="mt-16">
+          <div className="mt-16">
             <PollCard locale={locale} t={t} pollId={data.poll.id} question={ar ? data.poll.questionAr : data.poll.questionEn} initial={poll} />
-          </Reveal>
+          </div>
         )}
       </section>
       <SiteFooter locale={locale} t={t} whatsapp={b.whatsappPhone} instagram={b.instagramHandle} address={ar ? b.addressAr : b.addressEn} />

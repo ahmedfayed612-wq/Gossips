@@ -50,6 +50,8 @@ components/ui/     tiny shared pieces (wordmark, mascot)          components/adm
 Fonts: display `--font-display` (Unbounded stand-in; swap licensed face here), Instrument Serif (Latin labels),
 Alexandria (all Arabic), Manrope (Latin UI). Motion: brand 600–900 ms eased; ordering < 200 ms, opacity/transform.
 Contrast pairs are tested in `tests/unit/contrast.test.ts`.
+Labels: `.micro` (tracked caps) only for poster corners, print and footer; `.label` (sentence case) everywhere else.
+Items without photos are drawn by `components/order/DrinkCup.tsx`; add a recipe in `cup-recipes.ts` for new signatures.
 
 ## Human-review zones (flag "NEEDS HUMAN REVIEW" in reports)
 - Access control: `lib/auth/*`, `lib/admin/actions.ts`, `app/api/admin/*`, `drizzle/0002_app_role_grants.sql`.

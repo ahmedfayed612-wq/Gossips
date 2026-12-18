@@ -146,7 +146,7 @@ export function CheckoutForm({
   return (
     <form onSubmit={submit} noValidate className="space-y-6 pb-36">
       <section aria-labelledby="sum-h">
-        <h2 id="sum-h" className="micro mb-2">
+        <h2 id="sum-h" className="label mb-2">
           {t.checkout.summary}
         </h2>
         <ul className="divide-y divide-line">
@@ -193,7 +193,7 @@ export function CheckoutForm({
 
       {mode.channel === "pickup" && (
         <section>
-          <h2 className="micro mb-2">{t.checkout.when}</h2>
+          <h2 className="label mb-2">{t.checkout.when}</h2>
           <p className="num rounded-xl border border-ink px-3 py-3 text-sm">{fmt(t.checkout.asap, { min: formatNumber(readyIn, locale) })}</p>
           <p className="mt-2 text-xs text-ink-soft">{pickupPoint}</p>
         </section>
@@ -222,7 +222,7 @@ export function CheckoutForm({
       </label>
 
       <section>
-        <h2 className="micro mb-2">{t.checkout.payment}</h2>
+        <h2 className="label mb-2">{t.checkout.payment}</h2>
         <div className="space-y-2" role="radiogroup">
           <div role="radio" aria-checked="true" className="flex min-h-12 items-center justify-between rounded-xl border border-ink bg-blush/40 px-3 text-sm">
             <span>{t.checkout.cash}</span>
@@ -265,8 +265,15 @@ export function CheckoutForm({
             {fmt(t.checkout.errors[error], { min: formatEGP(zone?.minOrderPiasters ?? 0, locale) })}
           </p>
         )}
-        <button type="submit" disabled={submitting} className="fast flex min-h-14 w-full items-center justify-center rounded-full bg-ink px-6 font-semibold text-paper disabled:opacity-60">
-          <span className="num">{submitting ? t.checkout.placing : fmt(t.checkout.place, { price: formatEGP(estimate, locale) })}</span>
+        <button type="submit" disabled={submitting} className={`fast flex min-h-14 w-full items-center rounded-full bg-ink px-6 font-semibold text-paper disabled:opacity-60 ${submitting ? "justify-center" : "justify-between"}`}>
+          {submitting ? (
+            <span>{t.checkout.placing}</span>
+          ) : (
+            <>
+              <span>{t.checkout.place}</span>
+              <span className="num font-normal opacity-85">{formatEGP(estimate, locale)}</span>
+            </>
+          )}
         </button>
       </div>
     </form>

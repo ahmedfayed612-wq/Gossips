@@ -103,7 +103,7 @@ export function ItemSheet({
               <fieldset key={g.id} className="mt-6">
                 <legend className="flex w-full items-baseline justify-between">
                   <span className="font-semibold">{ar ? g.nameAr : g.nameEn}</span>
-                  <span className="micro">{g.minSelect > 0 ? t.item.required : t.item.optional}</span>
+                  <span className="label">{g.minSelect > 0 ? t.item.required : t.item.optional}</span>
                 </legend>
                 <div className="mt-2 grid grid-cols-2 gap-2">
                   {mods.map((m) => {
@@ -156,9 +156,10 @@ export function ItemSheet({
             type="button"
             disabled={!valid}
             onClick={() => onSubmit({ quantity: qty, modifierIds: selected, notes: notes.trim() })}
-            className="fast min-h-12 flex-1 rounded-full bg-ink px-4 font-semibold text-paper active:scale-[0.98] disabled:opacity-40"
+            className="fast flex min-h-12 flex-1 items-center justify-between gap-3 rounded-full bg-ink px-5 font-semibold text-paper active:scale-[0.98] disabled:opacity-40"
           >
-            <span className="num">{fmt(initial ? t.item.update : t.item.add, { price: formatEGP(unit * qty, locale) })}</span>
+            <span>{initial ? t.item.update : t.item.add}</span>
+            <span className="num font-normal opacity-85">{formatEGP(unit * qty, locale)}</span>
           </button>
         </div>
       </div>

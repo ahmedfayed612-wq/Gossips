@@ -54,9 +54,9 @@ export const categories: { slug: string; en: string; ar: string; items: SeedItem
     en: "Pumpkin season",
     ar: "موسم القرع",
     items: [
-      { slug: "pumpkin-pie-latte", en: "Pumpkin Pie Latte", ar: "بامبكن باي لاتيه", price: 125, seasonal: true, photo: "/demo/pumpkin-pie-latte.webp", descEn: "Spiced pumpkin, espresso, cold milk.", descAr: "قرع بالتوابل وإسبريسو ولبن ساقع.", groups: ["size", "milk", "ice", "sweetness", "extra_shot"] },
-      { slug: "cinnamon-latte", en: "Cinnamon Latte", ar: "سينامون لاتيه", price: 115, seasonal: true, photo: "/demo/cinnamon-latte.webp", descEn: "Cinnamon dust, slow pour.", descAr: "قرفة على الوش وصبّة هادية.", groups: ["size", "milk", "ice", "sweetness", "extra_shot"] },
-      { slug: "midnight-matcha", en: "Midnight Matcha", ar: "ميدنايت ماتشا", price: 130, seasonal: true, photo: "/demo/midnight-matcha.webp", descEn: "Blue matcha over a berry base.", descAr: "ماتشا زرقا على طبقة توت.", groups: ["size", "milk", "ice", "sweetness"] },
+      { slug: "pumpkin-pie-latte", en: "Pumpkin Pie Latte", ar: "بامبكن باي لاتيه", price: 125, seasonal: true, photo: "/demo/pumpkin-pie-latte-sq.webp", descEn: "Spiced pumpkin, espresso, cold milk.", descAr: "قرع بالتوابل وإسبريسو ولبن ساقع.", groups: ["size", "milk", "ice", "sweetness", "extra_shot"] },
+      { slug: "cinnamon-latte", en: "Cinnamon Latte", ar: "سينامون لاتيه", price: 115, seasonal: true, photo: "/demo/cinnamon-latte-sq.webp", descEn: "Cinnamon dust, slow pour.", descAr: "قرفة على الوش وصبّة هادية.", groups: ["size", "milk", "ice", "sweetness", "extra_shot"] },
+      { slug: "midnight-matcha", en: "Midnight Matcha", ar: "ميدنايت ماتشا", price: 130, seasonal: true, photo: "/demo/midnight-matcha-sq.webp", descEn: "Blue matcha over a berry base.", descAr: "ماتشا زرقا على طبقة توت.", groups: ["size", "milk", "ice", "sweetness"] },
     ],
   },
   {

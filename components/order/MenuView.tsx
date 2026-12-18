@@ -65,18 +65,26 @@ export function MenuView({
     track("menu_view");
   }, [table, initialChannel]);
 
-  // Highlight the category in view.
+  // Highlight the category in view: the last section whose top has reached the bottom of the sticky header.
   useEffect(() => {
     const els = categories.map((c) => document.getElementById(`cat-${c.slug}`)).filter(Boolean) as HTMLElement[];
-    const io = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-        if (visible) setActiveCat(visible.target.getAttribute("data-cat") ?? undefined);
-      },
-      { rootMargin: "-120px 0px -60% 0px" },
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const headerH = document.querySelector<HTMLElement>("[data-menu-header]")?.offsetHeight ?? 0;
+      let current = els[0];
+      for (const el of els) if (el.getBoundingClientRect().top - headerH <= 24) current = el;
+      if (current) setActiveCat(current.getAttribute("data-cat") ?? undefined);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
   }, [categories]);
 
   useEffect(() => {
@@ -116,12 +124,12 @@ export function MenuView({
     mode.channel === "dine_in"
       ? fmt(t.menu.modes.dine_in, { table: mode.tableLabel ?? "" })
       : mode.channel === "delivery"
-        ? `${t.menu.modes.delivery}${zone ? ` · ${ar ? zone.nameAr : zone.nameEn}` : ""}`
-        : `${t.menu.modes.pickup} · ${fmt(t.menu.asap, { min: formatNumber(readyIn, locale) })}`;
+        ? `${t.menu.modes.delivery}${zone ? `${ar ? "، " : ", "}${ar ? zone.nameAr : zone.nameEn}` : ""}`
+        : `${t.menu.modes.pickup}${ar ? "، " : ", "}${fmt(t.menu.asap, { min: formatNumber(readyIn, locale) })}`;
 
   return (
     <div className="mx-auto min-h-dvh max-w-2xl pb-32">
-      <header className="sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur-sm">
+      <header data-menu-header className="sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur-sm">
         <div className="flex items-center justify-between px-4 pt-3">
           <Link href={`/${locale}`} aria-label={t.nav.home} className="flex min-h-11 items-center">
             <Wordmark className="h-5 w-auto" />
@@ -161,7 +169,7 @@ export function MenuView({
             {mode.channel === "delivery" &&
               (deliveryEnabled && zones.length ? (
                 <div>
-                  <p className="micro mb-2">{t.menu.deliveryArea}</p>
+                  <p className="label mb-2">{t.menu.deliveryArea}</p>
                   <div className="grid gap-2">
                     {zones.map((z) => (
                       <button
@@ -218,7 +226,7 @@ export function MenuView({
         {filtered.length === 0 && <p className="py-16 text-center text-ink-soft">{t.menu.empty}</p>}
         {filtered.map((c) => (
           <section key={c.id} id={`cat-${c.slug}`} data-cat={c.id} className="scroll-mt-48 pt-6">
-            <h2 className="micro mb-2">{ar ? c.nameAr : c.nameEn}</h2>
+            <h2 className="label mb-1">{ar ? c.nameAr : c.nameEn}</h2>
             <ul className="divide-y divide-line">
               {c.items.map((item, idx) => {
                 const name = ar ? item.nameAr : item.nameEn;
@@ -239,7 +247,7 @@ export function MenuView({
                       />
                       <span className="min-w-0 flex-1">
                         <span className={`serif block text-[1.4rem] leading-tight ${item.soldOut ? "text-ink-soft" : ""}`}>{name}</span>
-                        {label && <span className="micro mt-0.5 block">{label}</span>}
+                        {label && <span className="mt-1 block text-xs text-ink-soft">{label}</span>}
                         {item.isSeasonal && charm && charm.left > 0 && charm.itemIds.includes(item.id) && (
                           <span className="mt-0.5 block text-xs text-ink-soft">+ {charm.name}</span>
                         )}
@@ -257,7 +265,10 @@ export function MenuView({
       {count > 0 && !cartOpen && !open && (
         <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-2xl px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <button onClick={() => setCartOpen(true)} className="fast flex min-h-14 w-full items-center justify-between rounded-full bg-ink px-6 text-paper shadow-sm active:scale-[0.99]">
-            <span className="num font-semibold">{fmt(t.cart.view, { n: formatNumber(count, locale) })}</span>
+            <span className="flex items-center gap-2.5 font-semibold">
+              <span className="num grid size-6 place-items-center rounded-full bg-blush text-xs text-ink">{formatNumber(count, locale)}</span>
+              {t.cart.view}
+            </span>
             <span className="num">{formatEGP(total, locale)}</span>
           </button>
         </div>

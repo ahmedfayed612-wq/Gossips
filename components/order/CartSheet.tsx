@@ -150,9 +150,10 @@ export function CartSheet({
               href={`/${locale}/checkout`}
               aria-disabled={minOrder > subtotal}
               onClick={(e) => (minOrder > subtotal ? e.preventDefault() : track("checkout_start"))}
-              className={`fast flex min-h-14 w-full items-center justify-center rounded-full bg-ink px-6 font-semibold text-paper ${minOrder > subtotal ? "opacity-40" : ""}`}
+              className={`fast flex min-h-14 w-full items-center justify-between rounded-full bg-ink px-6 font-semibold text-paper ${minOrder > subtotal ? "opacity-40" : ""}`}
             >
-              <span className="num">{fmt(t.cart.checkout, { price: formatEGP(subtotal, locale) })}</span>
+              <span>{t.cart.checkout}</span>
+              <span className="num font-normal opacity-85">{formatEGP(subtotal, locale)}</span>
             </Link>
           </div>
         )}
