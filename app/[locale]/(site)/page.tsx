@@ -118,9 +118,12 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               <h2 className="title text-4xl sm:text-5xl lg:text-6xl">{t.pairs.title}</h2>
               <ul className="mt-8 divide-y divide-line">
                 {pairs.map(({ drink, pastry }) => (
-                  <li key={drink.id} className="flex items-center gap-5 py-5">
-                    <div className="min-w-0 flex-1">
-                      <p className="text-lg font-bold">{ar ? drink.nameAr : drink.nameEn}</p>
+                  <li key={drink.id} className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-3 py-5 sm:grid-cols-[auto_1fr_auto] sm:gap-x-5">
+                    <div aria-hidden className="flex gap-1.5 max-sm:row-span-2">
+                      {[drink, pastry!].map((i) => i.photoUrl && <Image key={i.id} src={i.photoUrl} alt="" width={160} height={160} sizes="80px" className="size-18 rounded-2xl object-cover sm:size-20" />)}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-lg leading-snug font-bold">{ar ? drink.nameAr : drink.nameEn}</p>
                       <p className="text-ink-soft">{ar ? `مع ${pastry!.nameAr}` : `with a ${pastry!.nameEn}`}</p>
                       <p className="num mt-1">{formatEGP(drink.pricePiasters + pastry!.pricePiasters, locale)}</p>
                     </div>

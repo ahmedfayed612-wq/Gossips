@@ -8,6 +8,7 @@ import type { Locale } from "@/lib/i18n/config";
 import { formatEGP, formatNumber } from "@/lib/money";
 import { cart, useCart, type Channel } from "@/lib/client/cart";
 import { captureUtm, track } from "@/lib/client/track";
+import { Stitch } from "@/components/ui/Stitch";
 import { Wordmark } from "@/components/ui/Wordmark";
 import { LangSwitch } from "@/components/ui/LangSwitch";
 import { ItemPhoto } from "./ItemPhoto";
@@ -259,17 +260,18 @@ export function MenuView({
           {filtered.map((c) => (
             <section key={c.id} id={`cat-${c.slug}`} data-cat={c.id} className="scroll-mt-32 pt-10 lg:scroll-mt-20">
               <h2 className="title text-3xl lg:text-4xl">{ar ? c.nameAr : c.nameEn}</h2>
-              <ul className="mt-3 divide-y divide-line">
+              <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
                 {c.items.map((item) =>
                   item.isSeasonal && item.photoUrl && !item.soldOut ? (
                     <Feature key={item.id} item={item} locale={locale} t={t} onOpen={() => setOpen({ item })} />
                   ) : (
-                    <Row key={item.id} item={item} locale={locale} t={t} charm={charm && charm.left > 0 && charm.itemIds.includes(item.id) ? charm.name : null} onOpen={() => setOpen({ item })} />
+                    <Card key={item.id} item={item} locale={locale} t={t} charm={charm && charm.left > 0 && charm.itemIds.includes(item.id) ? charm.name : null} onOpen={() => setOpen({ item })} />
                   ),
                 )}
               </ul>
             </section>
           ))}
+          <p className="mt-14 text-sm text-ink-soft">{t.menu.photos}</p>
         </main>
 
         <aside className="sticky top-24 hidden max-h-[calc(100dvh-7rem)] flex-col self-start pt-10 lg:flex" aria-label={t.cart.title}>
@@ -332,34 +334,34 @@ function ModeLine({ label, action, open, onToggle }: { label: string; action: st
   );
 }
 
-function Plus() {
-  return (
-    <span aria-hidden className="fast grid size-11 shrink-0 place-items-center rounded-xl bg-paper-deep group-hover:bg-olive group-hover:text-thread">
-      <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round">
-        <path d="M12 5v14M5 12h14" />
-      </svg>
-    </span>
-  );
-}
-
-function Row({ item, locale, t, charm, onOpen }: { item: MenuItem; locale: Locale; t: Dict; charm: string | null; onOpen: () => void }) {
+function Card({ item, locale, t, charm, onOpen }: { item: MenuItem; locale: Locale; t: Dict; charm: string | null; onOpen: () => void }) {
   const ar = locale === "ar";
   const desc = ar ? item.descriptionAr : item.descriptionEn;
   const label = item.isSignature ? t.menu.signature : item.isSeasonal ? t.menu.seasonal : null;
   return (
     <li>
-      <button disabled={item.soldOut} onClick={onOpen} className="group flex w-full items-center gap-4 py-4 text-start disabled:cursor-not-allowed disabled:opacity-55">
-        <span className="min-w-0 flex-1">
-          <span className="block text-lg leading-snug font-bold">{ar ? item.nameAr : item.nameEn}</span>
-          {desc && <span className="mt-0.5 block max-w-[52ch] text-ink-soft">{desc}</span>}
-          <span className="mt-1 flex flex-wrap gap-x-4">
-            <span className="num">{item.soldOut ? t.menu.soldOut : formatEGP(item.pricePiasters, locale)}</span>
-            {label && !item.soldOut && <span className="text-rust">{label}</span>}
-            {charm && <span className="text-rust">+ {charm}</span>}
-          </span>
+      <button disabled={item.soldOut} onClick={onOpen} className="group flex h-full w-full flex-col text-start disabled:cursor-not-allowed">
+        <span className={`relative block aspect-[5/4] w-full overflow-hidden rounded-2xl bg-olive ${item.soldOut ? "opacity-45 grayscale" : ""}`}>
+          {item.photoUrl ? (
+            <ItemPhoto item={item} locale={locale} className="size-full" sizes="(min-width: 1280px) 15rem, (min-width: 768px) 30vw, 46vw" />
+          ) : (
+            <Stitch art="snowflake" className="absolute inset-0 m-auto h-1/2 text-olive-lit" />
+          )}
+          {!item.soldOut && (
+            <span aria-hidden className="fast absolute end-2 bottom-2 grid size-10 place-items-center rounded-xl bg-thread text-ink group-hover:bg-paper">
+              <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+            </span>
+          )}
         </span>
-        <ItemPhoto item={item} locale={locale} className="size-20 shrink-0 rounded-2xl" sizes="80px" />
-        {!item.soldOut && <Plus />}
+        <span className="mt-2.5 block leading-snug font-bold sm:text-lg">{ar ? item.nameAr : item.nameEn}</span>
+        {desc && <span className="mt-0.5 block text-sm text-ink-soft sm:text-base">{desc}</span>}
+        <span className="mt-1 flex flex-wrap gap-x-3">
+          <span className={item.soldOut ? "font-semibold text-rust" : "num"}>{item.soldOut ? t.menu.soldOut : formatEGP(item.pricePiasters, locale)}</span>
+          {label && !item.soldOut && <span className="text-rust">{label}</span>}
+          {charm && <span className="text-rust">+ {charm}</span>}
+        </span>
       </button>
     </li>
   );
@@ -369,8 +371,8 @@ function Row({ item, locale, t, charm, onOpen }: { item: MenuItem; locale: Local
 function Feature({ item, locale, t, onOpen }: { item: MenuItem; locale: Locale; t: Dict; onOpen: () => void }) {
   const ar = locale === "ar";
   return (
-    <li className="pb-6">
-      <button onClick={onOpen} className="group mt-2 grid w-full items-center overflow-hidden rounded-3xl bg-olive text-start text-thread sm:grid-cols-[minmax(0,16rem)_1fr]">
+    <li className="col-span-full">
+      <button onClick={onOpen} className="group grid w-full items-center overflow-hidden rounded-3xl bg-olive text-start text-thread sm:grid-cols-[minmax(0,16rem)_1fr]">
         <ItemPhoto item={item} locale={locale} className="aspect-[4/3] w-full sm:aspect-square" sizes="(min-width: 640px) 16rem, 100vw" priority />
         <span className="block p-6">
           <span className="title block text-2xl lg:text-3xl">{ar ? item.nameAr : item.nameEn}</span>

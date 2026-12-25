@@ -65,7 +65,7 @@ export function ItemSheet({
       footer={
         <div className="flex items-center gap-3">
           <Stepper value={qty} label={t.item.qty} format={(n) => formatNumber(n, locale)} onChange={(n) => setQty(Math.max(1, Math.min(20, n)))} />
-          <button type="button" disabled={!valid} onClick={() => onSubmit({ quantity: qty, modifierIds: selected, notes: notes.trim() })} className="btn btn-olive flex-1 justify-between">
+          <button type="button" disabled={!valid} onClick={() => onSubmit({ quantity: qty, modifierIds: selected, notes: notes.trim() })} className="btn btn-olive min-w-0 flex-1 justify-between !px-4 whitespace-nowrap sm:!px-6">
             <span>{initial ? t.item.update : t.item.add}</span>
             <span className="num font-normal">{formatEGP(unit * qty, locale)}</span>
           </button>

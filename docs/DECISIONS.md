@@ -88,3 +88,7 @@ the winter look afterwards; the season name, drink and featured item change with
 
 **D-024 · Bundle target met.** With one font family, no React Three Fiber and no drawn artwork, the menu page loads 150 KB of
 compressed JavaScript (was 195 KB; the brief's target was 150 KB). The 3D code (about 160 KB) and the cup load on the home page only.
+
+**D-025 · Stock photos as stand-ins (2026-12-25).** The client has no product photos yet and asked for internet ones. All come from
+Unsplash under its free commercial license, cropped to 5:4 with one shared warm grade, and are credited in docs/PHOTO_CREDITS.md. The
+menu became photo cards and carries a line saying photos are for illustration. Photos found to show a different filling (salmon, egg) were rejected; the loose matches are listed with the credits.

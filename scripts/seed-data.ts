@@ -28,15 +28,15 @@ export const categories: { slug: string; en: string; ar: string; items: SeedItem
     en: "Iced coffee",
     ar: "قهوة مثلجة",
     items: [
-      { slug: "ice-americano", en: "Ice Americano", ar: "آيس أمريكانو", price: 70, groups: ["size", "ice", "sweetness", "extra_shot"] },
+      { slug: "ice-americano", en: "Ice Americano", ar: "آيس أمريكانو", price: 70, photo: "/menu/ice-americano.webp", groups: ["size", "ice", "sweetness", "extra_shot"] },
       { slug: "ice-latte", en: "Ice Latte", ar: "آيس لاتيه", price: 85, photo: "/demo/iced-latte-poster.webp", descEn: "Layered milk & coffee. Never rushed.", descAr: "لبن وقهوة طبقات. على مهلك.", groups: ["size", "milk", "ice", "sweetness", "extra_shot"] },
-      { slug: "ice-spanish", en: "Ice Spanish", ar: "آيس سبانش لاتيه", price: 95, groups: ["size", "milk", "ice", "sweetness", "extra_shot"] },
-      { slug: "ice-salted-caramel", en: "Ice Salted Caramel", ar: "آيس سولتد كراميل", price: 95, groups: ["size", "milk", "ice", "sweetness", "extra_shot"] },
-      { slug: "ice-gossips-coffee", en: "Ice Gossips Coffee", ar: "آيس جوسيبس كوفي", price: 105, signature: true, descEn: "The house iced coffee. Ask nobody, just order it.", descAr: "قهوة البيت المثلجة. متسألش، اطلبها وخلاص.", groups: ["size", "milk", "ice", "sweetness", "extra_shot"] },
-      { slug: "ice-pistachio-latte", en: "Ice Pistachio Latte", ar: "آيس بيستاشيو لاتيه", price: 110, groups: ["size", "milk", "ice", "sweetness", "extra_shot"] },
-      { slug: "ice-white-mocha", en: "Ice White Mocha", ar: "آيس وايت موكا", price: 100, groups: ["size", "milk", "ice", "sweetness", "extra_shot"] },
-      { slug: "red-velvet-coffee", en: "Red Velvet Coffee", ar: "ريد فيلفت كوفي", price: 105, groups: ["size", "milk", "ice", "sweetness"] },
-      { slug: "ice-matcha", en: "Ice Matcha", ar: "آيس ماتشا", price: 100, groups: ["size", "milk", "ice", "sweetness"] },
+      { slug: "ice-spanish", en: "Ice Spanish", ar: "آيس سبانش لاتيه", price: 95, photo: "/menu/ice-spanish.webp", groups: ["size", "milk", "ice", "sweetness", "extra_shot"] },
+      { slug: "ice-salted-caramel", en: "Ice Salted Caramel", ar: "آيس سولتد كراميل", price: 95, photo: "/menu/ice-salted-caramel.webp", groups: ["size", "milk", "ice", "sweetness", "extra_shot"] },
+      { slug: "ice-gossips-coffee", en: "Ice Gossips Coffee", ar: "آيس جوسيبس كوفي", price: 105, photo: "/menu/ice-gossips-coffee.webp", signature: true, descEn: "The house iced coffee. Ask nobody, just order it.", descAr: "قهوة البيت المثلجة. متسألش، اطلبها وخلاص.", groups: ["size", "milk", "ice", "sweetness", "extra_shot"] },
+      { slug: "ice-pistachio-latte", en: "Ice Pistachio Latte", ar: "آيس بيستاشيو لاتيه", price: 110, photo: "/menu/ice-pistachio-latte.webp", groups: ["size", "milk", "ice", "sweetness", "extra_shot"] },
+      { slug: "ice-white-mocha", en: "Ice White Mocha", ar: "آيس وايت موكا", price: 100, photo: "/menu/ice-white-mocha.webp", groups: ["size", "milk", "ice", "sweetness", "extra_shot"] },
+      { slug: "red-velvet-coffee", en: "Red Velvet Coffee", ar: "ريد فيلفت كوفي", price: 105, photo: "/menu/red-velvet-coffee.webp", groups: ["size", "milk", "ice", "sweetness"] },
+      { slug: "ice-matcha", en: "Ice Matcha", ar: "آيس ماتشا", price: 100, photo: "/menu/ice-matcha.webp", groups: ["size", "milk", "ice", "sweetness"] },
     ],
   },
   {
@@ -45,8 +45,8 @@ export const categories: { slug: string; en: string; ar: string; items: SeedItem
     ar: "قهوة سخنة",
     // TODO(gossips): only Espresso and Americano are legible on the board; add the rest.
     items: [
-      { slug: "espresso", en: "Espresso", ar: "إسبريسو", price: 45, groups: ["extra_shot"] },
-      { slug: "americano", en: "Americano", ar: "أمريكانو", price: 55, groups: ["size", "sweetness", "extra_shot"] },
+      { slug: "espresso", en: "Espresso", ar: "إسبريسو", price: 45, photo: "/menu/espresso.webp", groups: ["extra_shot"] },
+      { slug: "americano", en: "Americano", ar: "أمريكانو", price: 55, photo: "/menu/americano.webp", groups: ["size", "sweetness", "extra_shot"] },
     ],
   },
   {
@@ -56,9 +56,9 @@ export const categories: { slug: string; en: string; ar: string; items: SeedItem
     items: [
       // TODO(gossips): confirm the name and price. The picture and the description come from the Christmas cup model.
       { slug: "christmas-hot-chocolate", en: "Christmas Hot Chocolate", ar: "هوت شوكليت الكريسماس", price: 120, seasonal: true, photo: "/cup/top.webp", descEn: "Hot chocolate under a full layer of chocolate shavings, with a ladyfinger to dip.", descAr: "هوت شوكليت تحت طبقة بشر شوكولاتة كاملة، ومعاها ليدي فينجر تغمّسها.", groups: ["size", "milk"] },
-      { slug: "pumpkin-pie-latte", en: "Pumpkin Pie Latte", ar: "بامبكن باي لاتيه", price: 125, descEn: "Spiced pumpkin, espresso, cold milk.", descAr: "قرع بالتوابل وإسبريسو ولبن ساقع.", groups: ["size", "milk", "ice", "sweetness", "extra_shot"] },
-      { slug: "cinnamon-latte", en: "Cinnamon Latte", ar: "سينامون لاتيه", price: 115, descEn: "Cinnamon dust, slow pour.", descAr: "قرفة على الوش وصبّة هادية.", groups: ["size", "milk", "ice", "sweetness", "extra_shot"] },
-      { slug: "midnight-matcha", en: "Midnight Matcha", ar: "ميدنايت ماتشا", price: 130, descEn: "Blue matcha over a berry base.", descAr: "ماتشا زرقا على طبقة توت.", groups: ["size", "milk", "ice", "sweetness"] },
+      { slug: "pumpkin-pie-latte", en: "Pumpkin Pie Latte", ar: "بامبكن باي لاتيه", price: 125, photo: "/menu/pumpkin-pie-latte.webp", descEn: "Spiced pumpkin, espresso, cold milk.", descAr: "قرع بالتوابل وإسبريسو ولبن ساقع.", groups: ["size", "milk", "ice", "sweetness", "extra_shot"] },
+      { slug: "cinnamon-latte", en: "Cinnamon Latte", ar: "سينامون لاتيه", price: 115, photo: "/menu/cinnamon-latte.webp", descEn: "Cinnamon dust, slow pour.", descAr: "قرفة على الوش وصبّة هادية.", groups: ["size", "milk", "ice", "sweetness", "extra_shot"] },
+      { slug: "midnight-matcha", en: "Midnight Matcha", ar: "ميدنايت ماتشا", price: 130, photo: "/menu/midnight-matcha.webp", descEn: "Blue matcha over a berry base.", descAr: "ماتشا زرقا على طبقة توت.", groups: ["size", "milk", "ice", "sweetness"] },
     ],
   },
   {
@@ -66,10 +66,10 @@ export const categories: { slug: string; en: string; ar: string; items: SeedItem
     en: "Fresh juice",
     ar: "عصير فريش",
     items: [
-      { slug: "mango", en: "Mango", ar: "مانجا", price: 70, groups: ["size", "ice", "sweetness"] },
-      { slug: "guava", en: "Guava", ar: "جوافة", price: 60, groups: ["size", "ice", "sweetness"] },
-      { slug: "strawberry", en: "Strawberry", ar: "فراولة", price: 65, groups: ["size", "ice", "sweetness"] },
-      { slug: "orange", en: "Orange", ar: "برتقال", price: 60, groups: ["size", "ice", "sweetness"] },
+      { slug: "mango", en: "Mango", ar: "مانجا", price: 70, photo: "/menu/mango.webp", groups: ["size", "ice", "sweetness"] },
+      { slug: "guava", en: "Guava", ar: "جوافة", price: 60, photo: "/menu/guava.webp", groups: ["size", "ice", "sweetness"] },
+      { slug: "strawberry", en: "Strawberry", ar: "فراولة", price: 65, photo: "/menu/strawberry.webp", groups: ["size", "ice", "sweetness"] },
+      { slug: "orange", en: "Orange", ar: "برتقال", price: 60, photo: "/menu/orange.webp", groups: ["size", "ice", "sweetness"] },
     ],
   },
   {
@@ -77,13 +77,13 @@ export const categories: { slug: string; en: string; ar: string; items: SeedItem
     en: "Croissants",
     ar: "كرواسون",
     items: [
-      { slug: "plain-croissant", en: "Plain Croissant", ar: "كرواسون سادة", price: 55, drink: false },
-      { slug: "mix-cheese-croissant", en: "Mix Cheese Croissant", ar: "كرواسون ميكس جبن", price: 80, drink: false },
-      { slug: "smoked-turkey-croissant", en: "Smoked Turkey Croissant", ar: "كرواسون تركي مدخن", price: 95, drink: false },
-      { slug: "kiri-pastrami-croissant", en: "Kiri Pastrami Croissant", ar: "كرواسون كيري بسطرمة", price: 95, drink: false },
-      { slug: "labneh-croissant", en: "Labneh Croissant", ar: "كرواسون لبنة", price: 75, drink: false },
-      { slug: "nutella-croissant", en: "Nutella Croissant", ar: "كرواسون نوتيلا", price: 85, drink: false },
-      { slug: "pistachio-croissant", en: "Pistachio Croissant", ar: "كرواسون بيستاشيو", price: 95, drink: false },
+      { slug: "plain-croissant", en: "Plain Croissant", ar: "كرواسون سادة", price: 55, photo: "/menu/plain-croissant.webp", drink: false },
+      { slug: "mix-cheese-croissant", en: "Mix Cheese Croissant", ar: "كرواسون ميكس جبن", price: 80, photo: "/menu/mix-cheese-croissant.webp", drink: false },
+      { slug: "smoked-turkey-croissant", en: "Smoked Turkey Croissant", ar: "كرواسون تركي مدخن", price: 95, photo: "/menu/smoked-turkey-croissant.webp", drink: false },
+      { slug: "kiri-pastrami-croissant", en: "Kiri Pastrami Croissant", ar: "كرواسون كيري بسطرمة", price: 95, photo: "/menu/kiri-pastrami-croissant.webp", drink: false },
+      { slug: "labneh-croissant", en: "Labneh Croissant", ar: "كرواسون لبنة", price: 75, photo: "/menu/labneh-croissant.webp", drink: false },
+      { slug: "nutella-croissant", en: "Nutella Croissant", ar: "كرواسون نوتيلا", price: 85, photo: "/menu/nutella-croissant.webp", drink: false },
+      { slug: "pistachio-croissant", en: "Pistachio Croissant", ar: "كرواسون بيستاشيو", price: 95, photo: "/menu/pistachio-croissant.webp", drink: false },
     ],
   },
   {
@@ -91,10 +91,10 @@ export const categories: { slug: string; en: string; ar: string; items: SeedItem
     en: "Sweet tooth",
     ar: "للي بيحب الحلو",
     items: [
-      { slug: "cookies-classic", en: "Cookies Classic", ar: "كوكيز كلاسيك", price: 60, drink: false },
-      { slug: "red-velvet-cake", en: "Red Velvet Cake", ar: "كيكة ريد فيلفت", price: 95, drink: false },
-      { slug: "tiramisu-cake", en: "Tiramisu Cake", ar: "كيكة تيراميسو", price: 100, drink: false },
-      { slug: "triple-chocolate", en: "Triple Chocolate", ar: "تريبل شوكليت", price: 100, drink: false },
+      { slug: "cookies-classic", en: "Cookies Classic", ar: "كوكيز كلاسيك", price: 60, photo: "/menu/cookies-classic.webp", drink: false },
+      { slug: "red-velvet-cake", en: "Red Velvet Cake", ar: "كيكة ريد فيلفت", price: 95, photo: "/menu/red-velvet-cake.webp", drink: false },
+      { slug: "tiramisu-cake", en: "Tiramisu Cake", ar: "كيكة تيراميسو", price: 100, photo: "/menu/tiramisu-cake.webp", drink: false },
+      { slug: "triple-chocolate", en: "Triple Chocolate", ar: "تريبل شوكليت", price: 100, photo: "/menu/triple-chocolate.webp", drink: false },
     ],
   },
 ];

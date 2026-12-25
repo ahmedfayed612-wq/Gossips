@@ -14,7 +14,7 @@ export function PairButton({ drink, pastry, label, done }: { drink: { id: string
         track("pairing_accepted", { source: "home" });
         setAdded(true);
       }}
-      className={`btn btn-sm shrink-0 ${added ? "btn-olive" : "btn-line"}`}
+      className={`btn btn-sm shrink-0 max-sm:justify-self-start ${added ? "btn-olive" : "btn-line"}`}
     >
       {added ? done : label}
     </button>

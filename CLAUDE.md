@@ -53,7 +53,8 @@ Everything visual comes from the printed sleeve of the client's cup (`public/cup
 - Knit bands: `.knit` + `.knit-deer | .knit-snow | .knit-edge`. They are the real print; do not redraw or recolor them.
 - Classes: `.title`, `.label`, `.btn` (`-thread` on olive, `-olive` on paper, `-line`, `-sm`), `.field`, `.link`.
 - The one motion moment is the headline being sewn and the cup's single turn on arrival. No scroll reveals, no scroll takeover.
-- No drawn products. An item has a real photo or it is shown as text.
+- No drawn products. An item without a photo gets the stitched snowflake tile. New photos: 5:4, warm, dark background; credit stock in
+  `docs/PHOTO_CREDITS.md` and never show a filling or ingredient the item does not have.
 - 3D: `components/brand/cup-scene.ts` must match `public/cup/hero.webp` (camera, light, angle); re-shoot the still if you change it.
 
 ## Human-review zones (flag "NEEDS HUMAN REVIEW" in reports)

@@ -70,6 +70,7 @@ const en = {
     signature: "House signature",
     seasonal: "This season only",
     clear: "Clear search",
+    photos: "Photos are for illustration. Yours may look a little different.",
     empty: "Nothing matches that. Try another word.",
     modes: { pickup: "Pickup", delivery: "Delivery", dine_in: "Table {table}" },
     asap: "ready in about {min} min",

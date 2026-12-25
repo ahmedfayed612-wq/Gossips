@@ -30,7 +30,7 @@ Nothing on this list was invented as fact; it is shown as demo data until confir
 ## Brand assets
 - [ ] Official wordmark vector. The site now uses the real lettering, traced from the cup; the original file would be crisper at very large sizes.
 - [ ] Official mascot vector (the drawn stand-in was removed; the sleeve's deer is used instead).
-- [ ] **Product photography for every item.** Only the iced latte has a real photo. This is now the single biggest visual upgrade left.
+- [ ] **Product photography for every item.** 28 of 30 items use free stock photos as stand-ins (docs/PHOTO_CREDITS.md). The menu says photos are for illustration. Replace them before launch, starting with the ones listed as not an exact match.
 
 ## Seasons
 - [x] Pumpkin season ended, Christmas is live (2026-12-25).
