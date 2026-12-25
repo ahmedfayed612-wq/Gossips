@@ -1,52 +1,46 @@
 @import "tailwindcss";
 
 /*
- * GO&SIPS design tokens, sampled from their Instagram (docs/brand-reference/).
- * Colours are backgrounds and fields. Text is always ink (or cream on dark photos).
- * Contrast of every pair in use is checked by tests/contrast.test.ts.
+ * GO&SIPS design tokens, sampled from the Christmas cup (public/cup/gossips-cup.glb):
+ * olive knit, cream thread, deer orange, rust, cocoa, and the cup's paper rim.
+ * Contrast of every text pair in use is checked by tests/unit/contrast.test.ts.
  */
 :root {
-  --gs-blush: #eab3bb; /* brand pink: logo, active states, loyalty. Sparingly. */
-  --gs-cream: #ead5d3; /* wordmark, light surfaces */
-  --gs-paper: #f7f2ee; /* main background */
-  --gs-sage: #b0b49a; /* cups, secondary surfaces, seasonal panels */
-  --gs-sand: #ded0b1; /* poster backgrounds, cards */
-  --gs-taupe: #988a77; /* photo-grade neutral; NOT for text on light backgrounds */
-  --gs-ink: #2b2522; /* all body and UI text */
-  --gs-ink-soft: #5a504a; /* secondary text, AA on paper/sand */
-  --gs-sage-deep: #5c6148; /* display headlines only ("GO FAST. SIP SLOW."), darkened sage that passes AA */
-  --gs-raspberry: #cd4a69; /* handwritten Arabic accent only (sampled from 07) */
-  --gs-line: color-mix(in oklab, var(--gs-ink) 14%, transparent);
-  --season-accent: #d9772b; /* set per season; used only on season elements */
-
-  /* One token for the display face: swap in the licensed Gossips font here. */
-  --font-display: var(--font-unbounded);
-  --font-serif: var(--font-instrument-serif);
-  --font-ui-latin: var(--font-manrope);
-  --font-ui-arabic: var(--font-alexandria);
+  --gs-olive: #4b4029; /* the page: sleeve in shade */
+  --gs-olive-deep: #342c1b; /* footer, dashboard rail */
+  --gs-olive-lit: #6c6048; /* sleeve in light: raised surfaces on olive */
+  --gs-thread: #f0d8ae; /* text and stitches on olive */
+  --gs-thread-soft: #d3bd95; /* secondary text on olive */
+  --gs-deer: #de8a5a; /* the deer: accents, never small text on olive */
+  --gs-rust: #9a4b22; /* deer in shade: accents and alerts on paper */
+  --gs-rust-deep: #7d3b1a; /* the Sips card */
+  --gs-paper: #f8f1e5; /* the cup's rim: menu, forms, dashboard */
+  --gs-paper-deep: #ebdfcb; /* fields and quiet panels on paper */
+  --gs-ink: #2a1a12; /* cocoa: text on paper */
+  --gs-ink-soft: #69543f; /* secondary text on paper */
+  --gs-line: color-mix(in oklab, var(--gs-ink) 16%, transparent);
+  --gs-line-dark: color-mix(in oklab, var(--gs-thread) 24%, transparent);
 
   --ease-slow: cubic-bezier(0.22, 1, 0.36, 1);
-  --dur-brand: 800ms;
   --dur-fast: 160ms;
 }
 
 @theme inline {
-  --color-blush: var(--gs-blush);
-  --color-cream: var(--gs-cream);
+  --color-olive: var(--gs-olive);
+  --color-olive-deep: var(--gs-olive-deep);
+  --color-olive-lit: var(--gs-olive-lit);
+  --color-thread: var(--gs-thread);
+  --color-thread-soft: var(--gs-thread-soft);
+  --color-deer: var(--gs-deer);
+  --color-rust: var(--gs-rust);
+  --color-rust-deep: var(--gs-rust-deep);
   --color-paper: var(--gs-paper);
-  --color-sage: var(--gs-sage);
-  --color-sand: var(--gs-sand);
-  --color-taupe: var(--gs-taupe);
+  --color-paper-deep: var(--gs-paper-deep);
   --color-ink: var(--gs-ink);
   --color-ink-soft: var(--gs-ink-soft);
-  --color-sage-deep: var(--gs-sage-deep);
-  --color-raspberry: var(--gs-raspberry);
   --color-line: var(--gs-line);
-  --color-season: var(--season-accent);
-  --font-display: var(--font-display);
-  --font-serif: var(--font-serif);
-  --font-sans: var(--font-ui-latin), var(--font-ui-arabic), system-ui, sans-serif;
-  --font-arabic: var(--font-ui-arabic), var(--font-ui-latin), system-ui, sans-serif;
+  --color-line-dark: var(--gs-line-dark);
+  --font-sans: var(--font-rubik), system-ui, sans-serif;
   --ease-slow: var(--ease-slow);
 }
 
@@ -56,86 +50,226 @@ html {
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
 }
-html[lang="ar"] body {
-  font-family: var(--font-arabic);
-}
 body {
   font-family: var(--font-sans);
   min-height: 100dvh;
-  font-feature-settings: "tnum" 0;
+}
+button:not(:disabled),
+summary {
+  cursor: pointer;
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
 }
 
-/* Small all-caps micro-copy, slash-separated, wide tracking (their poster corners). */
-.micro {
-  font-family: var(--font-ui-latin);
-  font-size: 10px;
-  line-height: 1.35;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  font-weight: 600;
-  color: var(--gs-ink-soft);
-}
-html[lang="ar"] .micro {
-  font-family: var(--font-ui-arabic);
-  letter-spacing: 0;
-  font-size: 11px;
-}
-/* Utility labels in the ordering layer: sentence case, small, quiet. */
-.label {
-  font-size: 0.8125rem;
-  line-height: 1.35;
-  font-weight: 600;
-  color: var(--gs-ink-soft);
-}
-.display {
-  font-family: var(--font-display);
-  letter-spacing: 0.02em;
-  font-weight: 500;
-}
-.serif {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  letter-spacing: -0.01em;
-}
-/* Instrument Serif has no Arabic: Arabic editorial labels use Alexandria Light instead. */
-html[lang="ar"] .serif,
-.serif:lang(ar) {
-  font-family: var(--font-ui-arabic);
-  font-weight: 300;
-  letter-spacing: 0;
+@layer components {
+  /* Section titles: heavy, tight, same face as the text. Arabic needs no tightening. */
+  .title {
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+  }
+  html[lang="ar"] .title {
+    letter-spacing: 0;
+    line-height: 1.25;
+  }
+  .label {
+    font-size: 0.875rem;
+    line-height: 1.35;
+    font-weight: 600;
+    color: var(--gs-ink-soft);
+  }
+
+  .btn {
+    display: inline-flex;
+    min-height: 3.25rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    border-radius: 0.875rem;
+    padding-inline: 1.5rem;
+    font-weight: 600;
+    transition:
+      background-color var(--dur-fast) ease-out,
+      transform var(--dur-fast) ease-out;
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+  .btn:disabled {
+    opacity: 0.45;
+  }
+  .btn-sm {
+    min-height: 2.75rem;
+    padding-inline: 1rem;
+    border-radius: 0.75rem;
+    font-size: 0.9375rem;
+  }
+  .btn-thread {
+    background: var(--gs-thread);
+    color: var(--gs-ink);
+  }
+  .btn-thread:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--gs-thread) 82%, white);
+  }
+  .btn-olive {
+    background: var(--gs-olive);
+    color: var(--gs-thread);
+  }
+  .btn-olive:hover:not(:disabled) {
+    background: var(--gs-olive-deep);
+  }
+  .btn-line {
+    border: 1.5px solid color-mix(in oklab, currentColor 45%, transparent);
+  }
+  .btn-line:hover:not(:disabled) {
+    background: color-mix(in oklab, currentColor 9%, transparent);
+  }
+
+  .field {
+    display: block;
+    width: 100%;
+    min-height: 3rem;
+    border-radius: 0.75rem;
+    border: 1.5px solid transparent;
+    background: var(--gs-paper-deep);
+    padding-inline: 0.875rem;
+    font-size: 1rem;
+    color: var(--gs-ink);
+  }
+  .field::placeholder {
+    color: var(--gs-ink-soft);
+  }
+  .field:hover {
+    border-color: var(--gs-line);
+  }
+  .field:focus {
+    border-color: var(--gs-olive);
+    outline: none;
+  }
+  .field[aria-invalid="true"] {
+    border-color: var(--gs-rust);
+  }
+  textarea.field {
+    padding-block: 0.75rem;
+  }
+
+  /* Text links that sit in a sentence or a quiet corner. */
+  .link {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+  .link:hover {
+    text-decoration-thickness: 2px;
+  }
 }
 
-/* Prices and codes: keep digits stable, isolate direction for mixed RTL/LTR numbers. */
+.wordmark {
+  display: inline-block;
+  aspect-ratio: 2816 / 680;
+  background: currentColor;
+  mask: url("/brand/gossips.svg") center / contain no-repeat;
+}
+
+/*
+ * The sleeve, cut open and laid flat. One image width = one full turn of the cup, so the hero can
+ * slide it in step with the 3D cup. --knit-x is set by the hero; everywhere else it stays still.
+ */
+.knit {
+  background-repeat: repeat-x;
+  background-position: calc(var(--knit-x, 0) * 1px) 0;
+  background-size: auto 100%;
+}
+.knit-deer {
+  background-image: url("/knit/deer.webp");
+}
+.knit-snow {
+  background-image: url("/knit/snow.webp");
+}
+.knit-edge {
+  background-image: url("/knit/edge.webp");
+}
+
+/* Just the chain-stitch row of the edge strip (73% to 95% of the image height). */
+.knit-thread {
+  background-size: auto 455%;
+  background-position: 0 93.6%;
+}
+
+/* Digits that line up in columns, isolated from the surrounding text direction. */
 .num {
   font-variant-numeric: tabular-nums;
   unicode-bidi: isolate;
 }
 
-/* Brand layer: the one orchestrated moment. The hero cup settles in on first paint. */
-@keyframes cup-in {
-  from {
-    opacity: 0;
-    transform: translateY(28px) scale(0.97);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-.cup-in > svg {
-  animation: cup-in 1100ms var(--ease-slow) both;
-}
-
-/* Ordering layer: under 200ms, opacity/transform only. */
 .fast {
   transition:
     opacity var(--dur-fast) ease-out,
+    background-color var(--dur-fast) ease-out,
+    border-color var(--dur-fast) ease-out,
     transform var(--dur-fast) ease-out;
 }
 
 :focus-visible {
-  outline: 2px solid var(--gs-ink);
+  outline: 3px solid var(--gs-deer);
   outline-offset: 2px;
+}
+
+/* The one page-load moment: the headline is sewn from the first letter to the last. */
+@keyframes sew {
+  from {
+    clip-path: inset(-10% 100% -10% -2%);
+  }
+  to {
+    clip-path: inset(-10% -2% -10% -2%);
+  }
+}
+@keyframes sew-rtl {
+  from {
+    clip-path: inset(-10% -2% -10% 100%);
+  }
+  to {
+    clip-path: inset(-10% -2% -10% -2%);
+  }
+}
+.sew {
+  animation: sew 900ms steps(42, end) both;
+}
+[dir="rtl"] .sew {
+  animation-name: sew-rtl;
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+.sheet-up {
+  animation: sheet-up 220ms var(--ease-slow);
+}
+@media (min-width: 640px) {
+  @keyframes sheet-in {
+    from {
+      transform: translateY(16px);
+      opacity: 0;
+    }
+  }
+  .sheet-up {
+    animation: sheet-in 180ms ease-out;
+  }
+}
+
+/* A new ticket on the orders board. */
+@keyframes flash {
+  50% {
+    background-color: var(--gs-deer);
+  }
+}
+.flash {
+  animation: flash 900ms ease-in-out 3;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -149,49 +283,11 @@ html[lang="ar"] .serif,
   }
 }
 
-@keyframes sheet-up {
-  from {
-    transform: translateY(100%);
-  }
-  to {
-    transform: none;
-  }
-}
-.sheet-up {
-  animation: sheet-up 180ms ease-out;
-}
-
-@keyframes flash {
-  0%,
-  100% {
-    background-color: transparent;
-  }
-  50% {
-    background-color: var(--gs-blush);
-  }
-}
-.flash {
-  animation: flash 900ms ease-in-out 3;
-}
-
-/* Mascot motion (order status). Gentle, no bounce. */
-@keyframes bob {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-4px);
-  }
-}
-.bob {
-  animation: bob 2.4s ease-in-out infinite;
-}
-
 @media print {
   .no-print {
     display: none !important;
   }
+  html,
   body {
     background: white;
   }
@@ -202,4 +298,73 @@ html[lang="ar"] .serif,
 }
 .scrollbar-none::-webkit-scrollbar {
   display: none;
+}
+
+/*
+ * Home hero. --stage is the cup's width; the knitted band crosses it from 25% to 54% of its
+ * height (see CupStage). On wide screens the headline runs across the top, and the text row
+ * below the band is measured from the same numbers. --w1 and --w2 are the two lines in stitches.
+ */
+.hero {
+  --stage: min(100vw, 26rem);
+  --st: calc(min(100vw - 2.5rem, 24rem) / max(var(--w1), var(--w2)));
+  padding-block: 0.75rem 3rem;
+}
+.hero-title {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--st) * 2.4);
+  padding-inline: 1.25rem;
+}
+.hero-cup {
+  width: var(--stage);
+  margin: -1.25rem auto -1.75rem;
+}
+.hero-act {
+  padding-inline: 1.25rem;
+}
+@media (min-width: 640px) {
+  .hero {
+    --stage: 34rem;
+    --st: calc(min(100vw - 2.5rem, 42rem) / max(var(--w1), var(--w2)));
+  }
+  .hero-title,
+  .hero-act {
+    width: min(100vw, 44.5rem);
+    margin-inline: auto;
+  }
+}
+@media (min-width: 1024px) {
+  .hero {
+    --stage: min(46vw, 72svh, 46rem);
+    --h: calc(var(--stage) * 15 / 14);
+    --lift: calc(var(--h) * 0.07);
+    --st: calc(min(100vw - 5rem, 81rem) / (var(--w1) + var(--w2) + 6));
+    display: grid;
+    max-width: 86rem;
+    margin-inline: auto;
+    padding: 0.5rem 2.5rem 2rem;
+    grid-template-columns: 1fr var(--stage);
+    grid-template-rows: auto calc(var(--h) * 0.54 - var(--lift)) minmax(calc(var(--h) * 0.38), auto);
+  }
+  .hero-title {
+    grid-area: 1 / 1 / 2 / 3;
+    width: auto;
+    margin: 0;
+    flex-direction: row;
+    gap: calc(var(--st) * 6);
+    padding: 0;
+  }
+  .hero-cup {
+    grid-area: 2 / 2 / 4 / 3;
+    margin: calc(var(--lift) * -1) 0 calc(var(--h) * -0.06);
+  }
+  .hero-act {
+    grid-area: 3 / 1;
+    width: auto;
+    margin: 0;
+    padding: 2rem 0 0;
+    position: relative;
+    z-index: 1;
+  }
 }

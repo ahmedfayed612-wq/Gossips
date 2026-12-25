@@ -12,7 +12,8 @@ import { Wordmark } from "@/components/ui/Wordmark";
 import { LangSwitch } from "@/components/ui/LangSwitch";
 import { ItemPhoto } from "./ItemPhoto";
 import { ItemSheet, type SheetResult } from "./ItemSheet";
-import { CartSheet } from "./CartSheet";
+import { CheckoutLink, OrderLines } from "./OrderPanel";
+import { Sheet } from "./Sheet";
 import { lineTotal } from "./cart-math";
 
 export type Zone = { id: string; nameAr: string; nameEn: string; feePiasters: number; minOrderPiasters: number };
@@ -28,6 +29,7 @@ export function MenuView({
   table,
   initialChannel,
   charm,
+  initialItem,
 }: {
   locale: Locale;
   t: Dict;
@@ -39,12 +41,17 @@ export function MenuView({
   table: { token: string; label: string } | null;
   initialChannel: Channel | null;
   charm: { name: string; left: number; itemIds: string[] } | null;
+  /** Slug from ?item=, for links that lead straight to one drink. */
+  initialItem: string | null;
 }) {
   const ar = locale === "ar";
   const state = useCart();
   const items = useMemo(() => new Map(categories.flatMap((c) => c.items).map((i) => [i.id, i])), [categories]);
   const [query, setQuery] = useState("");
-  const [open, setOpen] = useState<{ item: MenuItem; lineKey?: string } | null>(null);
+  const [open, setOpen] = useState<{ item: MenuItem; lineKey?: string } | null>(() => {
+    const item = initialItem ? [...items.values()].find((i) => i.slug === initialItem) : undefined;
+    return item && !item.soldOut ? { item } : null;
+  });
   const [cartOpen, setCartOpen] = useState(false);
   const [activeCat, setActiveCat] = useState<string | undefined>(categories[0]?.id);
   const [modeOpen, setModeOpen] = useState(false);
@@ -127,149 +134,163 @@ export function MenuView({
         ? `${t.menu.modes.delivery}${zone ? `${ar ? "، " : ", "}${ar ? zone.nameAr : zone.nameEn}` : ""}`
         : `${t.menu.modes.pickup}${ar ? "، " : ", "}${fmt(t.menu.asap, { min: formatNumber(readyIn, locale) })}`;
 
+  const minOrder = mode.channel === "delivery" ? (zone?.minOrderPiasters ?? 0) : 0;
+  const editLine = (lineKey: string) => {
+    const line = state.lines.find((l) => l.key === lineKey);
+    const item = line && items.get(line.itemId);
+    if (!item) return;
+    setCartOpen(false);
+    setOpen({ item, lineKey });
+  };
+
+  const search = (
+    <div className="relative">
+      <label className="sr-only" htmlFor="menu-search">
+        {t.menu.search}
+      </label>
+      <input id="menu-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.menu.search} className="field !min-h-11" />
+    </div>
+  );
+
   return (
-    <div className="mx-auto min-h-dvh max-w-2xl pb-32">
-      <header data-menu-header className="sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur-sm">
-        <div className="flex items-center justify-between px-4 pt-3">
-          <Link href={`/${locale}`} aria-label={t.nav.home} className="flex min-h-11 items-center">
-            <Wordmark className="h-5 w-auto" />
-          </Link>
-          <LangSwitch locale={locale} label={t.nav.switchLang} />
-        </div>
-        <div className="flex items-center justify-between gap-3 px-4 py-2">
-          <p className="num truncate text-sm">
-            <span className="me-1 inline-block size-2 rounded-full bg-blush align-middle" aria-hidden />
-            {modeLabel}
-          </p>
-          {mode.channel !== "dine_in" && (
-            <button className="min-h-11 shrink-0 text-sm underline underline-offset-4" onClick={() => setModeOpen((v) => !v)} aria-expanded={modeOpen}>
-              {t.menu.changeMode}
-            </button>
+    <div className="min-h-dvh bg-paper pb-32 lg:pb-16">
+      <header data-menu-header className="sticky top-0 z-30 bg-olive text-thread">
+        <div className="mx-auto max-w-[86rem] lg:px-10">
+          <div className="flex items-center gap-3 px-4 pt-2 lg:px-0 lg:py-3">
+            <Link href={`/${locale}`} aria-label={t.nav.home} className="flex min-h-11 items-center">
+              <Wordmark className="h-6 lg:h-8" />
+            </Link>
+            <div className="ms-6 hidden min-w-0 flex-1 items-center gap-4 lg:flex">
+              <ModeLine label={modeLabel} action={mode.channel === "dine_in" ? null : t.menu.changeMode} open={modeOpen} onToggle={() => setModeOpen((v) => !v)} />
+              <div className="ms-auto w-72 text-ink">{search}</div>
+            </div>
+            <LangSwitch locale={locale} label={t.nav.switchLang} className="ms-auto lg:ms-0" />
+          </div>
+          <div className="px-4 lg:hidden">
+            <ModeLine label={modeLabel} action={mode.channel === "dine_in" ? null : t.menu.changeMode} open={modeOpen} onToggle={() => setModeOpen((v) => !v)} />
+          </div>
+          {(modeOpen || needsArea) && mode.channel !== "dine_in" && (
+            <div className="max-w-2xl px-4 pt-1 pb-4 lg:px-0">
+              <p className="font-semibold">{t.menu.pickMode}</p>
+              <div className="mt-3 flex gap-2">
+                {(["pickup", "delivery"] as const).map((c) => (
+                  <button
+                    key={c}
+                    onClick={() => {
+                      cart.setMode({ channel: c, zoneId: c === "delivery" ? mode.zoneId : undefined });
+                      if (c === "pickup") setModeOpen(false);
+                    }}
+                    disabled={c === "delivery" && !deliveryEnabled}
+                    aria-pressed={mode.channel === c}
+                    className={`btn btn-sm flex-1 ${mode.channel === c ? "btn-thread" : "btn-line"}`}
+                  >
+                    {t.menu.modes[c]}
+                  </button>
+                ))}
+              </div>
+              {mode.channel === "pickup" && pickupPaused && <p className="mt-3">{t.menu.pausedPickup}</p>}
+              {mode.channel === "delivery" &&
+                (deliveryEnabled && zones.length ? (
+                  <div className="mt-4">
+                    <p className="font-semibold">{t.menu.deliveryArea}</p>
+                    <div className="mt-2 grid gap-2">
+                      {zones.map((z) => (
+                        <button
+                          key={z.id}
+                          onClick={() => {
+                            cart.setMode({ channel: "delivery", zoneId: z.id });
+                            setModeOpen(false);
+                          }}
+                          aria-pressed={mode.zoneId === z.id}
+                          className={`fast flex min-h-13 flex-wrap items-center justify-between gap-x-4 rounded-xl px-4 py-2 text-start ${mode.zoneId === z.id ? "bg-thread text-ink" : "bg-olive-deep"}`}
+                        >
+                          <span className="font-medium">{ar ? z.nameAr : z.nameEn}</span>
+                          <span className="num text-sm">{fmt(t.menu.deliveryMin, { min: formatEGP(z.minOrderPiasters, locale), fee: formatEGP(z.feePiasters, locale) })}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <p className="mt-3">{t.menu.noDelivery}</p>
+                ))}
+            </div>
+          )}
+          {!q && (
+            <nav ref={tabsRef} className="scrollbar-none flex gap-1 overflow-x-auto px-3 pt-1 lg:hidden" aria-label={t.menu.title}>
+              {categories.map((c) => (
+                <a
+                  key={c.id}
+                  data-tab={c.id}
+                  href={`#cat-${c.slug}`}
+                  aria-current={activeCat === c.id || undefined}
+                  className={`flex min-h-11 shrink-0 items-center border-b-4 px-2.5 ${activeCat === c.id ? "border-deer font-semibold" : "border-transparent text-thread-soft"}`}
+                >
+                  {ar ? c.nameAr : c.nameEn}
+                </a>
+              ))}
+            </nav>
           )}
         </div>
-        {(modeOpen || needsArea) && mode.channel !== "dine_in" && (
-          <div className="space-y-3 border-t border-line px-4 py-3">
-            <p className="text-sm font-semibold">{t.menu.pickMode}</p>
-            <div className="flex gap-2">
-              {(["pickup", "delivery"] as const).map((c) => (
-                <button
-                  key={c}
-                  onClick={() => {
-                    cart.setMode({ channel: c, zoneId: c === "delivery" ? mode.zoneId : undefined });
-                    if (c === "pickup") setModeOpen(false);
-                  }}
-                  disabled={c === "delivery" && !deliveryEnabled}
-                  className={`fast min-h-11 flex-1 rounded-full border px-4 text-sm ${mode.channel === c ? "border-ink bg-ink text-paper" : "border-line"} disabled:opacity-40`}
-                >
-                  {t.menu.modes[c]}
-                </button>
-              ))}
-            </div>
-            {mode.channel === "pickup" && pickupPaused && <p className="text-sm">{t.menu.pausedPickup}</p>}
-            {mode.channel === "delivery" &&
-              (deliveryEnabled && zones.length ? (
-                <div>
-                  <p className="label mb-2">{t.menu.deliveryArea}</p>
-                  <div className="grid gap-2">
-                    {zones.map((z) => (
-                      <button
-                        key={z.id}
-                        onClick={() => {
-                          cart.setMode({ channel: "delivery", zoneId: z.id });
-                          setModeOpen(false);
-                        }}
-                        className={`fast flex min-h-12 items-center justify-between rounded-xl border px-3 text-start text-sm ${mode.zoneId === z.id ? "border-ink bg-blush/40" : "border-line"}`}
-                      >
-                        <span>{ar ? z.nameAr : z.nameEn}</span>
-                        <span className="num text-xs text-ink-soft">
-                          {fmt(t.menu.deliveryMin, { min: formatEGP(z.minOrderPiasters, locale), fee: formatEGP(z.feePiasters, locale) })}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ) : (
-                <p className="text-sm">{t.menu.noDelivery}</p>
-              ))}
-          </div>
-        )}
-        <div className="px-4 pb-2">
-          <label className="sr-only" htmlFor="menu-search">
-            {t.menu.search}
-          </label>
-          <input
-            id="menu-search"
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t.menu.search}
-            className="h-11 w-full rounded-full border border-line bg-white/60 px-4 text-base"
-          />
-        </div>
-        {!q && (
-          <nav ref={tabsRef} className="scrollbar-none flex gap-1 overflow-x-auto px-3 pb-2" aria-label={t.menu.title}>
-            {categories.map((c) => (
-              <a
-                key={c.id}
-                data-tab={c.id}
-                href={`#cat-${c.slug}`}
-                className={`fast min-h-10 shrink-0 rounded-full px-3 py-2 text-sm ${activeCat === c.id ? "bg-ink text-paper" : "text-ink"}`}
-              >
-                {ar ? c.nameAr : c.nameEn}
-              </a>
-            ))}
-          </nav>
-        )}
       </header>
 
-      <main className="px-4">
-        {filtered.length === 0 && <p className="py-16 text-center text-ink-soft">{t.menu.empty}</p>}
-        {filtered.map((c) => (
-          <section key={c.id} id={`cat-${c.slug}`} data-cat={c.id} className="scroll-mt-48 pt-6">
-            <h2 className="label mb-1">{ar ? c.nameAr : c.nameEn}</h2>
-            <ul className="divide-y divide-line">
-              {c.items.map((item, idx) => {
-                const name = ar ? item.nameAr : item.nameEn;
-                const label = item.isSignature ? t.menu.signature : item.isSeasonal ? t.menu.seasonal : null;
-                return (
-                  <li key={item.id}>
-                    <button
-                      disabled={item.soldOut}
-                      onClick={() => setOpen({ item })}
-                      className="fast flex min-h-24 w-full items-center gap-4 py-3 text-start active:opacity-70 disabled:cursor-not-allowed"
-                    >
-                      <ItemPhoto
-                        item={item}
-                        locale={locale}
-                        className={`size-20 shrink-0 rounded-xl ${item.soldOut ? "opacity-40 grayscale" : ""}`}
-                        sizes="80px"
-                        priority={c === filtered[0] && idx < 3}
-                      />
-                      <span className="min-w-0 flex-1">
-                        <span className={`serif block text-[1.4rem] leading-tight ${item.soldOut ? "text-ink-soft" : ""}`}>{name}</span>
-                        {label && <span className="mt-1 block text-xs text-ink-soft">{label}</span>}
-                        {item.isSeasonal && charm && charm.left > 0 && charm.itemIds.includes(item.id) && (
-                          <span className="mt-0.5 block text-xs text-ink-soft">+ {charm.name}</span>
-                        )}
-                      </span>
-                      <span className="num shrink-0 text-sm">{item.soldOut ? t.menu.soldOut : formatEGP(item.pricePiasters, locale)}</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        ))}
-      </main>
+      <div className="mx-auto max-w-[86rem] px-4 lg:grid lg:grid-cols-[11rem_minmax(0,1fr)_22rem] lg:gap-12 lg:px-10">
+        <nav className="sticky top-24 hidden self-start pt-10 lg:block" aria-label={t.menu.title}>
+          <ul>
+            {categories.map((c) => (
+              <li key={c.id}>
+                <a href={`#cat-${c.slug}`} aria-current={activeCat === c.id || undefined} className={`flex min-h-11 items-center border-s-4 ps-4 ${activeCat === c.id ? "border-deer font-bold" : "border-transparent text-ink-soft hover:text-ink"}`}>
+                  {ar ? c.nameAr : c.nameEn}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <main className="min-w-0">
+          <div className="pt-4 lg:hidden">{search}</div>
+          {filtered.length === 0 && (
+            <div className="py-16 text-center">
+              <p>{t.menu.empty}</p>
+              <button onClick={() => setQuery("")} className="btn btn-sm btn-line mt-4">
+                {t.menu.clear}
+              </button>
+            </div>
+          )}
+          {filtered.map((c) => (
+            <section key={c.id} id={`cat-${c.slug}`} data-cat={c.id} className="scroll-mt-32 pt-10 lg:scroll-mt-20">
+              <h2 className="title text-3xl lg:text-4xl">{ar ? c.nameAr : c.nameEn}</h2>
+              <ul className="mt-3 divide-y divide-line">
+                {c.items.map((item) =>
+                  item.isSeasonal && item.photoUrl && !item.soldOut ? (
+                    <Feature key={item.id} item={item} locale={locale} t={t} onOpen={() => setOpen({ item })} />
+                  ) : (
+                    <Row key={item.id} item={item} locale={locale} t={t} charm={charm && charm.left > 0 && charm.itemIds.includes(item.id) ? charm.name : null} onOpen={() => setOpen({ item })} />
+                  ),
+                )}
+              </ul>
+            </section>
+          ))}
+        </main>
+
+        <aside className="sticky top-24 hidden max-h-[calc(100dvh-7rem)] flex-col self-start pt-10 lg:flex" aria-label={t.cart.title}>
+          <h2 className="title text-2xl">{t.cart.title}</h2>
+          <div className="min-h-0 flex-1 overflow-y-auto pe-1">
+            <OrderLines locale={locale} t={t} items={items} onEdit={editLine} />
+          </div>
+          <div className="pt-4">
+            <CheckoutLink locale={locale} t={t} items={items} minOrder={minOrder} />
+          </div>
+        </aside>
+      </div>
 
       {count > 0 && !cartOpen && !open && (
-        <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-2xl px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-          <button onClick={() => setCartOpen(true)} className="fast flex min-h-14 w-full items-center justify-between rounded-full bg-ink px-6 text-paper shadow-sm active:scale-[0.99]">
-            <span className="flex items-center gap-2.5 font-semibold">
-              <span className="num grid size-6 place-items-center rounded-full bg-blush text-xs text-ink">{formatNumber(count, locale)}</span>
+        <div className="fixed inset-x-0 bottom-0 z-30 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] lg:hidden">
+          <button onClick={() => setCartOpen(true)} className="btn btn-olive mx-auto flex w-full max-w-lg justify-between shadow-[0_10px_30px_-8px_rgb(42_26_18/0.6)]">
+            <span className="flex items-center gap-3">
+              <span className="num grid size-7 place-items-center rounded-lg bg-deer text-sm text-ink">{formatNumber(count, locale)}</span>
               {t.cart.view}
             </span>
-            <span className="num">{formatEGP(total, locale)}</span>
+            <span className="num font-normal">{formatEGP(total, locale)}</span>
           </button>
         </div>
       )}
@@ -287,27 +308,79 @@ export function MenuView({
         />
       )}
       {cartOpen && (
-        <CartSheet
-          locale={locale}
-          t={t}
-          items={items}
-          onClose={() => setCartOpen(false)}
-          onEdit={(lineKey) => {
-            const line = state.lines.find((l) => l.key === lineKey);
-            const item = line && items.get(line.itemId);
-            if (item) {
-              setCartOpen(false);
-              setOpen({ item, lineKey });
-            }
-          }}
-          onAddPairing={(item) => {
-            cart.add({ itemId: item.id, quantity: 1, modifierIds: item.defaults, notes: "" });
-            cart.acceptPairing();
-            track("pairing_accepted", { item: item.slug });
-          }}
-          minOrder={mode.channel === "delivery" ? zone?.minOrderPiasters ?? 0 : 0}
-        />
+        <Sheet label={t.cart.title} closeLabel={t.item.close} onClose={() => setCartOpen(false)} footer={count > 0 ? <CheckoutLink locale={locale} t={t} items={items} minOrder={minOrder} /> : undefined}>
+          <div className="px-5 pt-6 pb-6">
+            <h2 className="title pe-12 text-3xl">{t.cart.title}</h2>
+            <OrderLines locale={locale} t={t} items={items} onEdit={editLine} />
+          </div>
+        </Sheet>
       )}
     </div>
+  );
+}
+
+function ModeLine({ label, action, open, onToggle }: { label: string; action: string | null; open: boolean; onToggle: () => void }) {
+  return (
+    <div className="flex min-w-0 items-center gap-4">
+      <p className="num min-w-0 truncate">{label}</p>
+      {action && (
+        <button className="link min-h-11 shrink-0" onClick={onToggle} aria-expanded={open}>
+          {action}
+        </button>
+      )}
+    </div>
+  );
+}
+
+function Plus() {
+  return (
+    <span aria-hidden className="fast grid size-11 shrink-0 place-items-center rounded-xl bg-paper-deep group-hover:bg-olive group-hover:text-thread">
+      <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round">
+        <path d="M12 5v14M5 12h14" />
+      </svg>
+    </span>
+  );
+}
+
+function Row({ item, locale, t, charm, onOpen }: { item: MenuItem; locale: Locale; t: Dict; charm: string | null; onOpen: () => void }) {
+  const ar = locale === "ar";
+  const desc = ar ? item.descriptionAr : item.descriptionEn;
+  const label = item.isSignature ? t.menu.signature : item.isSeasonal ? t.menu.seasonal : null;
+  return (
+    <li>
+      <button disabled={item.soldOut} onClick={onOpen} className="group flex w-full items-center gap-4 py-4 text-start disabled:cursor-not-allowed disabled:opacity-55">
+        <span className="min-w-0 flex-1">
+          <span className="block text-lg leading-snug font-bold">{ar ? item.nameAr : item.nameEn}</span>
+          {desc && <span className="mt-0.5 block max-w-[52ch] text-ink-soft">{desc}</span>}
+          <span className="mt-1 flex flex-wrap gap-x-4">
+            <span className="num">{item.soldOut ? t.menu.soldOut : formatEGP(item.pricePiasters, locale)}</span>
+            {label && !item.soldOut && <span className="text-rust">{label}</span>}
+            {charm && <span className="text-rust">+ {charm}</span>}
+          </span>
+        </span>
+        <ItemPhoto item={item} locale={locale} className="size-20 shrink-0 rounded-2xl" sizes="80px" />
+        {!item.soldOut && <Plus />}
+      </button>
+    </li>
+  );
+}
+
+/** The season's drink, given the room it deserves. */
+function Feature({ item, locale, t, onOpen }: { item: MenuItem; locale: Locale; t: Dict; onOpen: () => void }) {
+  const ar = locale === "ar";
+  return (
+    <li className="pb-6">
+      <button onClick={onOpen} className="group mt-2 grid w-full items-center overflow-hidden rounded-3xl bg-olive text-start text-thread sm:grid-cols-[minmax(0,16rem)_1fr]">
+        <ItemPhoto item={item} locale={locale} className="aspect-[4/3] w-full sm:aspect-square" sizes="(min-width: 640px) 16rem, 100vw" priority />
+        <span className="block p-6">
+          <span className="title block text-2xl lg:text-3xl">{ar ? item.nameAr : item.nameEn}</span>
+          <span className="mt-2 block max-w-[40ch] leading-relaxed">{ar ? item.descriptionAr : item.descriptionEn}</span>
+          <span className="mt-5 flex items-center justify-between gap-4">
+            <span className="num text-xl">{formatEGP(item.pricePiasters, locale)}</span>
+            <span className="btn btn-sm btn-thread">{t.season.order}</span>
+          </span>
+        </span>
+      </button>
+    </li>
   );
 }

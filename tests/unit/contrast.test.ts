@@ -18,16 +18,25 @@ const ratio = (a: string, b: string) => {
 };
 
 const PAIRS: [text: string, bg: string, min: number][] = [
+  // on paper: menu, forms, dashboard
   ["ink", "paper", 4.5],
-  ["ink", "sand", 4.5],
-  ["ink", "sage", 4.5],
-  ["ink", "blush", 4.5],
-  ["ink", "cream", 4.5],
+  ["ink", "paper-deep", 4.5],
   ["ink-soft", "paper", 4.5],
-  ["ink-soft", "sand", 4.5],
-  ["paper", "ink", 4.5], // buttons
-  ["cream", "ink", 4.5], // footer
-  ["sage-deep", "paper", 4.5], // "GO FAST. SIP SLOW." headline
+  ["ink-soft", "paper-deep", 4.5],
+  ["rust", "paper", 4.5],
+  ["rust", "paper-deep", 4.5],
+  // on olive: brand pages, buttons, dashboard rail
+  ["thread", "olive", 4.5],
+  ["thread", "olive-deep", 4.5],
+  ["thread-soft", "olive", 4.5],
+  ["thread-soft", "olive-deep", 4.5],
+  ["thread", "rust-deep", 4.5],
+  ["ink", "thread", 4.5],
+  // ticket strips on the orders board
+  ["ink", "deer", 4.5],
+  ["paper", "rust", 4.5],
+  // large stitched lettering and table numbers only
+  ["deer", "olive", 3],
 ];
 
 describe("WCAG AA contrast", () => {
@@ -36,8 +45,7 @@ describe("WCAG AA contrast", () => {
       expect(ratio(token(fg), token(bg))).toBeGreaterThanOrEqual(min);
     });
   }
-  it("documents that sage/blush/taupe are never body text on light backgrounds", () => {
-    expect(ratio(token("taupe"), token("paper"))).toBeLessThan(4.5);
-    expect(ratio(token("sage"), token("paper"))).toBeLessThan(4.5);
+  it("documents that deer orange is never small text on olive", () => {
+    expect(ratio(token("deer"), token("olive"))).toBeLessThan(4.5);
   });
 });

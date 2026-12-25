@@ -15,7 +15,7 @@ async function googleFont(family: string, text: string, weight = 400): Promise<A
   }
 }
 
-/** 9:16 story card for "Pick your favorite" results, in Gossips style. */
+/** 9:16 story card for "Pick your favorite" results, in the colors of the Christmas cup. */
 export async function GET(req: Request, { params }: { params: Promise<{ pollId: string }> }) {
   const { pollId } = await params;
   const url = new URL(req.url);
@@ -28,41 +28,24 @@ export async function GET(req: Request, { params }: { params: Promise<{ pollId: 
   const chosen = results.options.find((o) => o.id === optionId) ?? results.options[0];
   const pct = results.total ? Math.round(((chosen?.votes ?? 0) / results.total) * 100) : 0;
   const label = ar ? chosen?.labelAr : chosen?.labelEn;
-  const line1 = ar ? "اختياري" : "MY PICK";
+  const line1 = ar ? "اختياري" : "My pick";
   const line2 = ar ? `${pct}% اختاروا نفس الاختيار` : `${pct}% picked the same`;
   const site = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/^https?:\/\//, "");
-  const text = `${label}${line1}${line2}GO&SIPS GO FAST. SIP SLOW.${site}`;
-  const [serif, arabic, display] = await Promise.all([
-    googleFont("Instrument+Serif", text),
-    googleFont("Alexandria", text, 400),
-    googleFont("Unbounded", text, 500),
-  ]);
-  const fonts = [
-    serif && { name: "Serif", data: serif, weight: 400 as const },
-    arabic && { name: "Arabic", data: arabic, weight: 400 as const },
-    display && { name: "Display", data: display, weight: 500 as const },
-  ].filter(Boolean) as { name: string; data: ArrayBuffer; weight: 400 | 500 }[];
+  const text = `${label}${line1}${line2}GO&SIPS${site}`;
+  const bold = await googleFont("Rubik", text, 700);
 
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#DED0B1", color: "#2B2522", padding: 80, fontFamily: ar ? "Arabic" : "Serif" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", fontFamily: "Display", fontSize: 22, letterSpacing: 4, color: "#5A504A" }}>
-          <span>PUMPKIN SEASON /</span>
-          <span>SIP & SLOW DOWN</span>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#4B4029", color: "#F0D8AE", padding: 90, fontFamily: "Rubik", fontWeight: 700 }}>
+        <div style={{ display: "flex", justifyContent: ar ? "flex-end" : "flex-start", fontSize: 64 }}>GO&SIPS</div>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: ar ? "flex-end" : "flex-start", marginTop: "auto" }}>
+          <div style={{ fontSize: 52, color: "#D3BD95" }}>{line1}</div>
+          <div style={{ fontSize: 150, lineHeight: 1.05, marginTop: 20, color: "#DE8A5A", textAlign: ar ? "right" : "left" }}>{label}</div>
+          <div style={{ fontSize: 52, marginTop: 50 }}>{line2}</div>
         </div>
-        <div style={{ display: "flex", justifyContent: "center", marginTop: 120, fontFamily: "Display", fontSize: 64, letterSpacing: 6 }}>GO&SIPS</div>
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: "auto", marginBottom: "auto" }}>
-          <div style={{ fontSize: 40, letterSpacing: ar ? 0 : 8, color: "#5A504A", fontFamily: ar ? "Arabic" : "Display" }}>{line1}</div>
-          <div style={{ fontSize: ar ? 120 : 150, lineHeight: 1, marginTop: 30, textAlign: "center", fontFamily: ar ? "Arabic" : "Serif" }}>{label}</div>
-          <div style={{ display: "flex", marginTop: 60, background: "#EAB3BB", borderRadius: 999, padding: "24px 48px", fontSize: 44, fontFamily: ar ? "Arabic" : "Serif" }}>{line2}</div>
-        </div>
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", fontFamily: "Display", fontSize: 36, color: "#5C6148", letterSpacing: 2 }}>
-          <span>GO FAST.</span>
-          <span>SIP SLOW.</span>
-          <span style={{ fontSize: 22, marginTop: 30, color: "#5A504A" }}>{site}</span>
-        </div>
+        <div style={{ display: "flex", justifyContent: ar ? "flex-end" : "flex-start", marginTop: "auto", fontSize: 34, color: "#D3BD95" }}>{site}</div>
       </div>
     ),
-    { width: 1080, height: 1920, fonts: fonts.length ? fonts : undefined },
+    { width: 1080, height: 1920, fonts: bold ? [{ name: "Rubik", data: bold, weight: 700 as const }] : undefined },
   );
 }

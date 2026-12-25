@@ -67,3 +67,24 @@ Buttons put the action first and the price on the far side ("Add to order … EG
 **D-018 · Server functions run in Frankfurt (`fra1`).** Set in `vercel.json`. The Neon database is in
 aws-eu-central-1 (Frankfurt); Vercel's default (Washington, `iad1`) put an ocean between every query and the
 database. Frankfurt is also the closest Vercel region to Egypt. If the database ever moves, move this with it.
+
+**D-019 · The whole site is built from the Christmas cup (2026-12-25).** Replaces D-003, D-004, D-005, D-015 and the
+label part of D-017. Colors are sampled from the sleeve, motifs and the wordmark are read from its print, and the hero
+unrolls the sleeve across the page in step with the live 3D cup. Rubik replaces four font families.
+
+**D-020 · No drawn products and no drawn mascot.** The stand-in cups, pastries and bird are gone. Items without a photo
+are text, like a menu board. The deer from the sleeve took over the order-progress job.
+
+**D-021 · The 3D cup.** The client's file (6.3 MB) is compressed to 1.5 MB with meshopt and WebP. It loads after the page is
+idle, never on 2G or with data saver, and a still photo of the same cup is on screen from the first paint. The decoder is
+WebAssembly, so the CSP allows `'wasm-unsafe-eval'` (compiling WASM only, not running strings as code) and `blob:` fetches
+for the textures inside the file. React Three Fiber was dropped: one object does not need it.
+
+**D-022 · AR.** iPhone and iPad open the client's `.usdz`; Android opens `gossips-cup-ar.glb` (plain textures, no
+compression extensions, because Scene Viewer does not read them). Both are life size: 9 cm across.
+
+**D-023 · Seasons end by date.** Christmas runs 1 December to 10 January, past Coptic Christmas. Olive and yarn stay as
+the winter look afterwards; the season name, drink and featured item change with the season row.
+
+**D-024 · Bundle target met.** With one font family, no React Three Fiber and no drawn artwork, the menu page loads 150 KB of
+compressed JavaScript (was 195 KB; the brief's target was 150 KB). The 3D code (about 160 KB) and the cup load on the home page only.

@@ -3,6 +3,11 @@
 Everything here is a placeholder in the demo, marked `TODO(gossips)` in code.
 Nothing on this list was invented as fact; it is shown as demo data until confirmed.
 
+## Christmas
+- [ ] **Christmas Hot Chocolate**: confirm the name and the price (EGP 120 is a placeholder).
+- [ ] The Arabic name printed on the cup is missing letters (see docs/BRAND.md). Check before printing more sleeves.
+- [ ] Try AR on a real iPhone and a real Android phone.
+
 ## Menu and prices (scripts/seed-data.ts)
 - [ ] **Every price is a placeholder** (29 items, all modifiers). Real price list needed.
 - [ ] Hot coffee: only Espresso and Americano were readable on the menu board. Full hot menu needed.
@@ -23,14 +28,12 @@ Nothing on this list was invented as fact; it is shown as demo data until confir
 - [ ] Promo codes (demo: SIPSLOW, GOSSIPS10).
 
 ## Brand assets
-- [ ] Official wordmark vector (SVG) — site uses a typeset stand-in.
-- [ ] Official mascot vector — site uses a drawn stand-in.
-- [ ] Licensed display font (if any) — site uses Unbounded.
-- [ ] Handwritten Arabic accent style (seen in 07) — not reproduced yet.
-- [ ] Product photography for every item — demo uses crops from 3 Instagram posts.
+- [ ] Official wordmark vector. The site now uses the real lettering, traced from the cup; the original file would be crisper at very large sizes.
+- [ ] Official mascot vector (the drawn stand-in was removed; the sleeve's deer is used instead).
+- [ ] **Product photography for every item.** Only the iced latte has a real photo. This is now the single biggest visual upgrade left.
 
 ## Seasons
-- [ ] Unpin the pumpkin season once Christmas/Ramadan is configured (it is pinned so the demo shows a season).
+- [x] Pumpkin season ended, Christmas is live (2026-12-25).
 - [ ] Ramadan dates (seeded as 2027-02-08 → 2027-03-09, expected; confirm).
 
 ## Engineering (WebState)

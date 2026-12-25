@@ -16,12 +16,12 @@
     "db:app-role": "tsx scripts/app-role.ts",
     "db:seed": "tsx scripts/seed.ts",
     "db:demo-staff": "tsx scripts/demo-staff.ts",
+    "db:christmas": "tsx scripts/christmas-2026.ts",
     "photos:replace": "tsx scripts/replace-photos.ts"
   },
   "dependencies": {
     "@neon/auth": "^0.9.0",
     "@neondatabase/serverless": "^1.2.2",
-    "@react-three/fiber": "^9.8.2",
     "drizzle-orm": "^0.45.4",
     "next": "16.5.3",
     "qrcode": "^1.5.4",

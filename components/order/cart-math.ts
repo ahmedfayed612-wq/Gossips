@@ -13,5 +13,5 @@ export function lineSummary(line: CartLine, item: CatalogItem | undefined, ar: b
   return item.modifiers
     .filter((m) => line.modifierIds.includes(m.id) && !defaults.includes(m.id))
     .map((m) => (ar ? m.nameAr : m.nameEn))
-    .join(" · ");
+    .join(ar ? "، " : ", ");
 }

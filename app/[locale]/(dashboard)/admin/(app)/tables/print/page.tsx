@@ -10,25 +10,32 @@ import { qrLinks, qrSvg, siteOrigin } from "@/lib/qr";
 
 export const dynamic = "force-dynamic";
 
-function Card({ title, label, sub, svg, corners }: { title: string; label: string; sub: string; svg: string; corners: [string, string] }) {
+function Card({ title, label, sub, svg }: { title: string; label: string; sub: string; svg: string }) {
   return (
-    <div className="relative flex h-[148mm] w-[105mm] break-inside-avoid flex-col items-center justify-between overflow-hidden bg-sand p-[9mm] text-ink print:break-after-page">
-      <p className="micro absolute start-[6mm] top-[6mm]">{corners[0]}</p>
-      <p className="micro absolute end-[6mm] top-[6mm] text-end">{corners[1]}</p>
-      <Wordmark className="mt-[8mm] h-[7mm] w-auto" />
-      <div className="text-center">
-        <p className="serif text-[26pt] leading-none">{title}</p>
-        <p className="display num mt-[3mm] text-[20pt]" dir="ltr">
-          {label}
-        </p>
+    <div className="flex h-[148mm] w-[105mm] break-inside-avoid flex-col overflow-hidden bg-olive text-thread [print-color-adjust:exact] print:break-after-page">
+      <div className="knit knit-deer h-[26mm] shrink-0 [print-color-adjust:exact]" />
+      <div className="flex flex-1 flex-col items-center justify-between px-[9mm] py-[7mm] text-center">
+        <div>
+          <p className="title text-[22pt]">{title}</p>
+          {label && (
+            <p className="num mt-[1.5mm] text-[20pt] font-bold text-deer" dir="ltr">
+              {label}
+            </p>
+          )}
+        </div>
+        <div className="rounded-[4mm] bg-paper p-[4mm]">
+          <div className="size-[44mm]" dangerouslySetInnerHTML={{ __html: svg }} />
+        </div>
+        <div className="flex w-full items-center justify-between gap-[4mm]">
+          <Wordmark className="h-[7mm]" />
+          <p className="text-[9pt]">{sub}</p>
+        </div>
       </div>
-      <div className="size-[52mm]" dangerouslySetInnerHTML={{ __html: svg }} />
-      <p className="micro">{sub}</p>
     </div>
   );
 }
 
-/** Printable A6 QR cards in the Gossips style. "Save as PDF" from the print dialog exports them. */
+/** Printable A6 QR cards that match the Christmas cup. "Save as PDF" from the print dialog exports them. */
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
@@ -46,10 +53,10 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
       </div>
       <div className="flex flex-wrap gap-4 print:block">
         {cards.map((c) => (
-          <Card key={c.id} title={t.admin.tables.scan} label={c.label} sub="GO FAST. / SIP SLOW." svg={c.svg} corners={["NO QUEUE / NO APP", "ORDER FROM / YOUR TABLE"]} />
+          <Card key={c.id} title={t.admin.tables.scan} label={c.label} sub={t.admin.tables.skip} svg={c.svg} />
         ))}
-        <Card title={t.admin.tables.skip} label="" sub={t.admin.tables.cupSticker} svg={cup} corners={["SKIP THE LINE /", "NEXT TIME"]} />
-        <Card title={t.hero.skip} label="" sub={t.admin.tables.counterSign} svg={counter} corners={["SCAN / ORDER / PICK UP", "SHOW YOUR CODE /"]} />
+        <Card title={t.admin.tables.skip} label="" sub={t.space.pickup} svg={cup} />
+        <Card title={t.hero.skip} label="" sub={t.ways.pickup.name} svg={counter} />
       </div>
     </div>
   );

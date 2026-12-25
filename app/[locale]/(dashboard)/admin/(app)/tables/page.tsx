@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { asc } from "drizzle-orm";
+import { PageHead } from "@/components/admin/PageHead";
 import { ActionButton, SimpleForm } from "@/components/admin/SimpleForm";
 import { addTable, rotateTableToken } from "@/lib/admin/actions";
 import { requirePage } from "@/lib/auth/page";
@@ -19,29 +20,26 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   const origin = await siteOrigin();
   const tables = await db.select().from(s.diningTables).orderBy(asc(s.diningTables.createdAt));
   return (
-    <div className="mx-auto max-w-3xl">
-      <div className="mb-6 flex flex-wrap items-center gap-3">
-        <Link href={`/${locale}/admin/tables/print`} className="flex min-h-12 items-center rounded-full bg-ink px-6 text-paper">
+    <div className="max-w-4xl">
+      <PageHead title={t.admin.nav.tables}>
+        <SimpleForm action={addTable} savedLabel="✓" className="flex items-center gap-2">
+          <input name="label" required maxLength={20} placeholder="T11" aria-label={t.admin.tables.label} className="field !min-h-11 !w-24" dir="ltr" />
+          <button className="btn btn-sm btn-line">{t.admin.tables.add}</button>
+        </SimpleForm>
+        <Link href={`/${locale}/admin/tables/print`} className="btn btn-sm btn-olive">
           {t.admin.tables.print}
         </Link>
-        <SimpleForm action={addTable} savedLabel="✓" className="flex items-end gap-2">
-          <label className="text-sm">
-            {t.admin.tables.label}
-            <input name="label" required maxLength={20} placeholder="T11" className="mt-1 block h-12 w-28 rounded-lg border border-line bg-white/70 px-2" dir="ltr" />
-          </label>
-          <button className="min-h-12 rounded-full border border-ink px-5">{t.admin.tables.add}</button>
-        </SimpleForm>
-      </div>
-      <ul className="divide-y divide-line">
+      </PageHead>
+      <ul className="divide-y divide-line border-t border-line">
         {tables.map((tb) => (
           <li key={tb.id} className="flex items-center gap-3 py-3">
-            <span className="display num w-16 text-xl" dir="ltr">
+            <span className="num w-16 text-2xl font-bold" dir="ltr">
               {tb.label}
             </span>
-            <a href={qrLinks.table(origin, tb.qrToken, tb.label)} className="min-w-0 flex-1 truncate text-sm text-ink-soft underline" dir="ltr" target="_blank" rel="noreferrer">
+            <a href={qrLinks.table(origin, tb.qrToken, tb.label)} className="min-w-0 flex-1 link truncate text-ink-soft" dir="ltr" target="_blank" rel="noreferrer">
               /t/{tb.qrToken}
             </a>
-            <ActionButton action={rotateTableToken.bind(null, tb.id)} label={locale === "ar" ? "كود جديد" : "New code"} className="min-h-11 rounded-full border border-line px-4 text-sm" />
+            <ActionButton action={rotateTableToken.bind(null, tb.id)} label={locale === "ar" ? "كود جديد" : "New code"} className="btn btn-sm btn-line" />
           </li>
         ))}
       </ul>

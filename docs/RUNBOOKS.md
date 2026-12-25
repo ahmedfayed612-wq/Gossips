@@ -43,3 +43,6 @@ Dashboard → Tables → Rotate token on that table, then print its card again. 
 ## Pause pickup orders during a rush
 Dashboard → Board → pause pickup for 10, 20 or 30 minutes (0 resumes). New pickup orders are refused until then;
 table and delivery orders still come in. For a single item, mark it Sold out in Menu.
+
+## Switch an existing database to Christmas 2026
+`npm run db:seed`, then `npm run db:christmas` (prints what would change) and `npm run db:christmas -- --apply`.

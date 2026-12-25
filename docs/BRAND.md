@@ -1,4 +1,26 @@
-# The Gossips brand, as read from their Instagram
+# The Christmas cup, as a design system (current)
+
+Source: `public/cup/gossips-cup.glb`, supplied by the client on 2026-12-25.
+
+| From the cup | On the site |
+|---|---|
+| Olive knit in shade `#4B4029` / light `#6C6048` | brand pages, buttons, dashboard rail |
+| Cream thread `#F0D8AE` | text and stitches on olive |
+| Deer orange `#DE8A5A`, in shade `#9A4B22` | accents, new orders / late orders and errors |
+| Paper rim `#F8F1E5` | menu, forms, dashboard |
+| Chocolate `#2A1A12` | text on paper |
+| GO&SIPS lettering on the band | the logo everywhere (`public/brand/gossips.svg`, traced) |
+| Deer row | hero band, order progress, app icon |
+| Snowflake row | footer, season page |
+| Zigzag and chain rows | edges of cards and sections |
+| One cross-stitch | one drink on the Sips card |
+
+**Check with the client:** the Arabic name on the sleeve reads as جوسس, without the letters ي and ب of جوسيبس. It is
+left as supplied on the cup; the site itself writes جوسيبس.
+
+---
+
+# Earlier reading of their Instagram (before the cup)
 
 Source: the 8 screenshots in `docs/brand-reference/` (01-logo … 08-pumpkin-cups). This is a reading,
 not an official guide. Anything we could not see is a `TODO(gossips)` in `docs/OPEN_ITEMS.md`.

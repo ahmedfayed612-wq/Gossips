@@ -10,7 +10,6 @@ import { formatEGP, formatNumber } from "@/lib/money";
 import { cart, useCart } from "@/lib/client/cart";
 import { getUtm } from "@/lib/client/track";
 import { normalizeEgyptPhone } from "@/lib/orders/phone";
-import { Mascot } from "@/components/ui/Mascot";
 import { lineSummary, lineTotal } from "./cart-math";
 import type { Zone } from "./MenuView";
 
@@ -54,11 +53,10 @@ export function CheckoutForm({
 
   if (state.lines.length === 0 && !submitting) {
     return (
-      <div className="flex flex-col items-center py-20 text-center">
-        <Mascot mood="idle" className="h-32 w-32" />
-        <p className="mt-4 text-ink-soft">{t.cart.empty}</p>
-        <Link href={`/${locale}/menu`} className="mt-6 inline-flex min-h-12 items-center rounded-full bg-ink px-6 text-paper">
-          {t.nav.menu}
+      <div className="max-w-md py-10">
+        <p className="text-lg">{t.cart.empty}</p>
+        <Link href={`/${locale}/menu`} className="btn btn-olive mt-6">
+          {t.cart.browse}
         </Link>
       </div>
     );
@@ -141,141 +139,161 @@ export function CheckoutForm({
   }
 
   const cashLabel = mode.channel === "delivery" ? t.checkout.cashDelivery : mode.channel === "dine_in" ? t.checkout.cashTable : t.checkout.cashPickup;
-  const input = "mt-1 h-12 w-full rounded-xl border bg-white/60 px-3 text-base";
+
+  const legend = "text-xl font-bold";
 
   return (
-    <form onSubmit={submit} noValidate className="space-y-6 pb-36">
-      <section aria-labelledby="sum-h">
-        <h2 id="sum-h" className="label mb-2">
-          {t.checkout.summary}
-        </h2>
-        <ul className="divide-y divide-line">
-          {state.lines.map((l) => {
-            const item = items.get(l.itemId);
-            if (!item) return null;
-            return (
-              <li key={l.key} className="flex justify-between gap-3 py-2 text-sm">
-                <span>
-                  <span className="num">{formatNumber(l.quantity, locale)}×</span> {ar ? item.nameAr : item.nameEn}
-                  <span className="block text-xs text-ink-soft">{lineSummary(l, item, ar, item.defaults)}</span>
-                </span>
-                <span className="num shrink-0">{formatEGP(lineTotal(l, item), locale)}</span>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
+    <form onSubmit={submit} noValidate className="pb-40 lg:grid lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start lg:gap-20 lg:pb-20">
+      <div className="space-y-10">
+        <section className="space-y-5">
+          <label className="block">
+            <span className="font-semibold">{t.checkout.name}</span>
+            <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" maxLength={60} className="field mt-2" aria-invalid={!!fieldErr.name} />
+          </label>
+          <label className="block">
+            <span className="font-semibold">{t.checkout.phone}</span>
+            <input
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              inputMode="tel"
+              autoComplete="tel"
+              dir="ltr"
+              maxLength={20}
+              placeholder="010 1234 5678"
+              className="field mt-2 rtl:text-right"
+              aria-invalid={!!fieldErr.phone}
+              aria-describedby="phone-hint"
+            />
+            <span id="phone-hint" className="mt-1.5 block text-sm text-ink-soft">
+              {t.checkout.phoneHint}
+            </span>
+          </label>
+        </section>
 
-      <section className="space-y-4">
-        <label className="block">
-          <span className="text-sm font-semibold">{t.checkout.name}</span>
-          <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" maxLength={60} className={`${input} ${fieldErr.name ? "border-ink" : "border-line"}`} aria-invalid={!!fieldErr.name} />
-        </label>
-        <label className="block">
-          <span className="text-sm font-semibold">{t.checkout.phone}</span>
-          <input
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            inputMode="tel"
-            autoComplete="tel"
-            dir="ltr"
-            maxLength={20}
-            placeholder="010 1234 5678"
-            className={`${input} text-start ${fieldErr.phone ? "border-ink" : "border-line"}`}
-            aria-invalid={!!fieldErr.phone}
-            aria-describedby="phone-hint"
-          />
-          <span id="phone-hint" className="mt-1 block text-xs text-ink-soft">
-            {t.checkout.phoneHint}
-          </span>
-        </label>
-      </section>
+        {mode.channel === "pickup" && (
+          <section>
+            <h2 className={legend}>{t.checkout.when}</h2>
+            <p className="num mt-2">{fmt(t.checkout.asap, { min: formatNumber(readyIn, locale) })}</p>
+            <p className="text-ink-soft">{pickupPoint}</p>
+          </section>
+        )}
 
-      {mode.channel === "pickup" && (
+        {mode.channel === "delivery" && (
+          <section className="space-y-5">
+            <p>
+              <span className="font-semibold">{t.checkout.area}: </span>
+              {zone ? (
+                ar ? (
+                  zone.nameAr
+                ) : (
+                  zone.nameEn
+                )
+              ) : (
+                <Link href={`/${locale}/menu?mode=delivery`} className="link">
+                  {t.menu.deliveryArea}
+                </Link>
+              )}
+            </p>
+            <label className="block">
+              <span className="font-semibold">{t.checkout.address}</span>
+              <input value={address} onChange={(e) => setAddress(e.target.value)} placeholder={t.checkout.addressPlaceholder} autoComplete="street-address" maxLength={200} className="field mt-2" aria-invalid={!!fieldErr.address} />
+            </label>
+            <label className="block">
+              <span className="font-semibold">{t.checkout.landmark}</span>
+              <input value={landmark} onChange={(e) => setLandmark(e.target.value)} maxLength={120} className="field mt-2" />
+            </label>
+          </section>
+        )}
+
+        <label className="block">
+          <span className="font-semibold">{t.checkout.notes}</span>
+          <textarea value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={300} rows={2} className="field mt-2" />
+        </label>
+
         <section>
-          <h2 className="label mb-2">{t.checkout.when}</h2>
-          <p className="num rounded-xl border border-ink px-3 py-3 text-sm">{fmt(t.checkout.asap, { min: formatNumber(readyIn, locale) })}</p>
-          <p className="mt-2 text-xs text-ink-soft">{pickupPoint}</p>
+          <h2 className={legend}>{t.checkout.payment}</h2>
+          <div className="mt-3 space-y-2" role="radiogroup" aria-label={t.checkout.payment}>
+            <div role="radio" aria-checked="true" className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 rounded-xl bg-olive px-4 py-2 text-thread">
+              <span className="font-semibold">{t.checkout.cash}</span>
+              <span>{cashLabel}</span>
+            </div>
+            <div role="radio" aria-checked="false" aria-disabled="true" className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 rounded-xl bg-paper-deep px-4 py-2 text-ink-soft">
+              <span>{t.checkout.card}</span>
+              <span>{t.checkout.cardSoon}</span>
+            </div>
+          </div>
         </section>
-      )}
 
-      {mode.channel === "delivery" && (
-        <section className="space-y-4">
-          <p className="text-sm">
-            <span className="font-semibold">{t.checkout.area}: </span>
-            {zone ? (ar ? zone.nameAr : zone.nameEn) : <Link href={`/${locale}/menu?mode=delivery`} className="underline">{t.menu.deliveryArea}</Link>}
-          </p>
-          <label className="block">
-            <span className="text-sm font-semibold">{t.checkout.address}</span>
-            <input value={address} onChange={(e) => setAddress(e.target.value)} placeholder={t.checkout.addressPlaceholder} autoComplete="street-address" maxLength={200} className={`${input} ${fieldErr.address ? "border-ink" : "border-line"}`} />
-          </label>
-          <label className="block">
-            <span className="text-sm font-semibold">{t.checkout.landmark}</span>
-            <input value={landmark} onChange={(e) => setLandmark(e.target.value)} maxLength={120} className={`${input} border-line`} />
-          </label>
-        </section>
-      )}
-
-      <label className="block">
-        <span className="text-sm font-semibold">{t.checkout.notes}</span>
-        <textarea value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={300} rows={2} className="mt-1 w-full rounded-xl border border-line bg-white/60 p-3 text-base" />
-      </label>
-
-      <section>
-        <h2 className="label mb-2">{t.checkout.payment}</h2>
-        <div className="space-y-2" role="radiogroup">
-          <div role="radio" aria-checked="true" className="flex min-h-12 items-center justify-between rounded-xl border border-ink bg-blush/40 px-3 text-sm">
-            <span>{t.checkout.cash}</span>
-            <span className="text-ink-soft">{cashLabel}</span>
-          </div>
-          <div role="radio" aria-checked="false" aria-disabled="true" className="flex min-h-12 items-center justify-between rounded-xl border border-line px-3 text-sm text-ink-soft">
-            <span>{t.checkout.card}</span>
-            <span>{t.checkout.cardSoon}</span>
-          </div>
-        </div>
-      </section>
-
-      <label className="flex min-h-11 items-center gap-3 text-sm">
-        <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="size-5 accent-[var(--gs-ink)]" />
-        {t.checkout.consent}
-      </label>
-
-      <section className="space-y-1 text-sm">
-        <div className="flex justify-between">
-          <span>{t.cart.subtotal}</span>
-          <span className="num">{formatEGP(subtotal, locale)}</span>
-        </div>
-        {deliveryFee > 0 && (
-          <div className="flex justify-between">
-            <span>{t.checkout.deliveryFee}</span>
-            <span className="num">{formatEGP(deliveryFee, locale)}</span>
-          </div>
-        )}
-        {state.promo && (
-          <div className="flex justify-between text-ink-soft">
-            <span>{t.checkout.discount}</span>
-            <span className="num">{state.promo}</span>
-          </div>
-        )}
-      </section>
-
-      <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-lg border-t border-line bg-paper px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        {error && (
-          <p role="alert" className="num mb-2 text-center text-sm">
-            {fmt(t.checkout.errors[error], { min: formatEGP(zone?.minOrderPiasters ?? 0, locale) })}
-          </p>
-        )}
-        <button type="submit" disabled={submitting} className={`fast flex min-h-14 w-full items-center rounded-full bg-ink px-6 font-semibold text-paper disabled:opacity-60 ${submitting ? "justify-center" : "justify-between"}`}>
-          {submitting ? (
-            <span>{t.checkout.placing}</span>
-          ) : (
-            <>
-              <span>{t.checkout.place}</span>
-              <span className="num font-normal opacity-85">{formatEGP(estimate, locale)}</span>
-            </>
-          )}
-        </button>
+        <label className="flex min-h-11 items-center gap-3">
+          <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="size-6 shrink-0 accent-[var(--gs-olive)]" />
+          {t.checkout.consent}
+        </label>
       </div>
+
+      <section aria-labelledby="sum-h" className="mt-12 overflow-hidden rounded-3xl bg-paper-deep lg:sticky lg:top-8 lg:mt-0">
+        <div aria-hidden className="knit knit-edge h-11" />
+        <div className="p-6">
+          <h2 id="sum-h" className={legend}>
+            {t.checkout.summary}
+          </h2>
+          <ul className="mt-3 divide-y divide-line">
+            {state.lines.map((l) => {
+              const item = items.get(l.itemId);
+              if (!item) return null;
+              const summary = lineSummary(l, item, ar, item.defaults);
+              return (
+                <li key={l.key} className="flex justify-between gap-4 py-3">
+                  <span>
+                    <span className="num">{formatNumber(l.quantity, locale)}×</span> {ar ? item.nameAr : item.nameEn}
+                    {summary && <span className="block text-sm text-ink-soft">{summary}</span>}
+                  </span>
+                  <span className="num shrink-0">{formatEGP(lineTotal(l, item), locale)}</span>
+                </li>
+              );
+            })}
+          </ul>
+          <dl className="mt-2 space-y-1.5 border-t border-line pt-4">
+            {deliveryFee > 0 && (
+              <>
+                <Line label={t.cart.subtotal} value={formatEGP(subtotal, locale)} />
+                <Line label={t.checkout.deliveryFee} value={formatEGP(deliveryFee, locale)} />
+              </>
+            )}
+            {state.promo && <Line label={t.checkout.discount} value={state.promo} />}
+            <div className="flex justify-between gap-4 text-xl font-bold">
+              <dt>{t.checkout.total}</dt>
+              <dd className="num">{formatEGP(estimate, locale)}</dd>
+            </div>
+          </dl>
+          {/* On phones the button sticks to the bottom of the screen; on wide screens it closes the summary. */}
+          <div className="fixed inset-x-0 bottom-0 z-30 bg-paper px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-1px_0_var(--gs-line)] lg:static lg:mt-6 lg:bg-transparent lg:p-0 lg:shadow-none">
+            {error && (
+              <p role="alert" className="num mb-3 font-medium text-rust">
+                {fmt(t.checkout.errors[error], { min: formatEGP(zone?.minOrderPiasters ?? 0, locale) })}
+              </p>
+            )}
+            <button type="submit" disabled={submitting} className={`btn btn-olive w-full ${submitting ? "" : "justify-between"}`}>
+              {submitting ? (
+                t.checkout.placing
+              ) : (
+                <>
+                  <span>{t.checkout.place}</span>
+                  <span className="num font-normal">{formatEGP(estimate, locale)}</span>
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+      </section>
     </form>
+  );
+}
+
+function Line({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex justify-between gap-4">
+      <dt>{label}</dt>
+      <dd className="num">{value}</dd>
+    </div>
   );
 }

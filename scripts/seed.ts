@@ -113,8 +113,24 @@ async function main() {
     charmNameEn: "mini pumpkin",
     charmNameAr: "قرعة صغيرة",
     startsAt: new Date("2026-10-01T00:00:00+02:00"),
-    endsAt: new Date("2027-01-31T23:59:00+02:00"),
-    pinned: true, // demo: keep visible; TODO(gossips): unpin when the Christmas season is set up
+    endsAt: new Date("2026-11-30T23:59:00+02:00"),
+    pinned: false,
+  };
+  const christmas = {
+    slug: "christmas",
+    nameEn: "Christmas",
+    nameAr: "الكريسماس",
+    taglineEn: "The knit cup is out: hot chocolate, a full layer of shavings and a ladyfinger.",
+    taglineAr: "الكوباية التريكو نزلت: هوت شوكليت وبشر شوكولاتة وليدي فينجر.",
+    microcopyEn: [],
+    microcopyAr: [],
+    accent: "#DE8A5A",
+    scene: { lidCharm: "none", sleeve: "fairisle", liquid: "latte" } as s.SceneConfig,
+    charmNameEn: "",
+    charmNameAr: "",
+    startsAt: new Date("2026-12-01T00:00:00+02:00"),
+    endsAt: new Date("2027-01-10T23:59:00+02:00"), // past Coptic Christmas (7 January)
+    pinned: false,
   };
   const ramadan = {
     slug: "ramadan",
@@ -132,7 +148,7 @@ async function main() {
     endsAt: new Date("2027-03-09T23:59:00+02:00"),
     pinned: false,
   };
-  for (const season of [pumpkin, ramadan]) {
+  for (const season of [pumpkin, christmas, ramadan]) {
     await db.insert(s.seasons).values(season).onConflictDoNothing({ target: s.seasons.slug });
   }
   const [pumpkinRow] = await db.select().from(s.seasons).where(eq(s.seasons.slug, "pumpkin-season"));
@@ -144,6 +160,8 @@ async function main() {
   for (const [i, slug] of ["ice-gossips-coffee", "ice-spanish", "ice-pistachio-latte"].entries()) {
     await db.insert(s.seasonItems).values({ seasonId: ramadanRow.id, itemId: itemIds.get(slug)!, sort: i }).onConflictDoNothing();
   }
+  const [christmasRow] = await db.select().from(s.seasons).where(eq(s.seasons.slug, "christmas"));
+  await db.insert(s.seasonItems).values({ seasonId: christmasRow.id, itemId: itemIds.get("christmas-hot-chocolate")!, sort: 0 }).onConflictDoNothing();
   await db.insert(s.charmStock).values({ seasonId: pumpkinRow.id, quantityTotal: 300, quantityLeft: 137 }).onConflictDoNothing();
   await db.insert(s.charmStock).values({ seasonId: ramadanRow.id, quantityTotal: 0, quantityLeft: 0 }).onConflictDoNothing();
 

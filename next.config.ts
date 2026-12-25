@@ -6,11 +6,13 @@ import type { NextConfig } from "next";
  */
 const csp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'" + (process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""),
+  // 'wasm-unsafe-eval' only allows compiling WebAssembly: the 3D cup's mesh decoder needs it.
+  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'" + (process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""),
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
-  "connect-src 'self'",
+  // blob: is how the 3D loader reads the textures packed inside the cup file.
+  "connect-src 'self' blob:",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -29,6 +31,9 @@ const nextConfig: NextConfig = {
   images: { formats: ["image/avif", "image/webp"] },
   async headers() {
     return [
+      { source: "/:dir(cup|knit|brand)/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }] },
+      // iPhones only open the AR viewer when the file is served with this type.
+      { source: "/cup/:file*.usdz", headers: [{ key: "Content-Type", value: "model/vnd.usdz+zip" }] },
       {
         source: "/:path*",
         headers: [

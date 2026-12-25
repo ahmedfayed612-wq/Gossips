@@ -4,9 +4,9 @@ import type { BoardOrder } from "@/lib/data/board";
 import type { Dict } from "@/lib/i18n/en";
 import { fmt } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/config";
-import { formatEGP, formatTime } from "@/lib/money";
+import { formatEGP, formatNumber, formatTime } from "@/lib/money";
 import { subscribeJson } from "@/lib/realtime";
-import { Mascot } from "@/components/ui/Mascot";
+import { PageHead } from "./PageHead";
 
 type BoardData = { orders: BoardOrder[]; pickupPausedUntil: string | null; lateThresholdMinutes: number; readyInMinutes: number };
 
@@ -50,7 +50,6 @@ export function Board({
   initial: BoardData;
   can: { cancel: boolean; paid: boolean; pause: boolean };
 }) {
-  const ar = locale === "ar";
   const [data, setData] = useState(initial);
   const [now, setNow] = useState(() => Date.now());
   const [flashIds, setFlashIds] = useState<Set<string>>(new Set());
@@ -111,127 +110,154 @@ export function Board({
     { key: "ready", label: t.admin.board.ready, statuses: ["ready", "out_for_delivery"] },
   ] as const;
 
-  const nextLabel = (s: string) =>
-    s === "placed" ? t.admin.board.accept : s === "accepted" ? t.admin.board.start : s === "preparing" ? t.admin.board.markReady : t.admin.board.complete;
+  const minutes = (o: BoardOrder) => Math.max(0, Math.floor((now - new Date(o.createdAt).getTime()) / 60_000));
+  const isLate = (o: BoardOrder) => minutes(o) >= data.lateThresholdMinutes && o.status !== "ready" && o.status !== "out_for_delivery";
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        <button
-          onClick={chime.enable}
-          className={`min-h-12 rounded-full px-5 text-sm font-semibold ${chime.enabled ? "border border-line" : "bg-blush text-ink"}`}
-        >
+      <PageHead title={t.admin.board.title}>
+        <p className="num text-ink-soft">{fmt(t.admin.board.quote, { min: formatNumber(data.readyInMinutes, locale) })}</p>
+        <button onClick={chime.enable} aria-pressed={chime.enabled} className={`btn btn-sm ${chime.enabled ? "btn-line" : "bg-deer text-ink"}`}>
           {chime.enabled ? t.admin.board.soundOn : t.admin.board.enableSound}
         </button>
-        <span className="num text-sm text-ink-soft">{fmt(t.admin.board.open, { n: data.orders.length })}</span>
-        {can.pause && (
-          <div className="ms-auto flex flex-wrap items-center gap-2">
-            {data.pickupPausedUntil ? (
-              <>
-                <span className="num text-sm font-semibold">{fmt(t.admin.board.pausedUntil, { time: formatTime(data.pickupPausedUntil, locale) })}</span>
-                <button onClick={() => pause(0)} className="min-h-12 rounded-full bg-ink px-5 text-sm text-paper">
-                  {t.admin.board.resume}
+        {can.pause &&
+          (data.pickupPausedUntil ? (
+            <div className="flex items-center gap-3 rounded-xl bg-rust ps-4 text-paper">
+              <span className="num font-semibold">{fmt(t.admin.board.pausedUntil, { time: formatTime(data.pickupPausedUntil, locale) })}</span>
+              <button onClick={() => pause(0)} className="btn btn-sm btn-thread rounded-s-none">
+                {t.admin.board.resume}
+              </button>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2" role="group" aria-label={t.admin.board.pause}>
+              <span>{t.admin.board.pause}</span>
+              {([10, 20, 30] as const).map((m) => (
+                <button key={m} onClick={() => pause(m)} className="num btn btn-sm btn-line !px-3 whitespace-nowrap">
+                  {fmt(t.admin.board.minutes, { n: formatNumber(m, locale) })}
                 </button>
-              </>
-            ) : (
-              <>
-                <span className="text-sm">{t.admin.board.pause}:</span>
-                {([10, 20, 30] as const).map((m) => (
-                  <button key={m} onClick={() => pause(m)} className="num min-h-12 rounded-full border border-ink px-4 text-sm">
-                    {fmt(t.admin.board.minutes, { n: m })}
-                  </button>
+              ))}
+            </div>
+          ))}
+      </PageHead>
+
+      {data.orders.length === 0 && <p className="mb-5 text-lg">{t.admin.board.empty}</p>}
+      <div className="grid items-start gap-4 md:grid-cols-3 xl:gap-6">
+        {cols.map((col) => {
+          // Oldest first: the next one to make is always on top.
+          const list = data.orders.filter((o) => (col.statuses as readonly string[]).includes(o.status)).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+          return (
+            <section key={col.key} aria-label={col.label} className="rounded-3xl bg-paper-deep p-3 md:min-h-[60dvh]">
+              <h2 className="flex items-center justify-between px-2 pt-1 pb-3 text-lg font-bold">
+                {col.label}
+                <span className="num grid h-8 min-w-8 place-items-center rounded-lg bg-olive px-2 text-base text-thread">{formatNumber(list.length, locale)}</span>
+              </h2>
+              {list.length === 0 && <p className="px-2 pb-3 text-ink-soft">{t.admin.board.none[col.key]}</p>}
+              <ul className="space-y-3">
+                {list.map((o) => (
+                  <Ticket key={o.id} order={o} locale={locale} t={t} minutes={minutes(o)} late={isLate(o)} fresh={flashIds.has(o.id)} busy={busy.has(o.id)} can={can} onAct={act} />
                 ))}
-              </>
+              </ul>
+            </section>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function Ticket({
+  order: o,
+  locale,
+  t,
+  minutes,
+  late,
+  fresh,
+  busy,
+  can,
+  onAct,
+}: {
+  order: BoardOrder;
+  locale: Locale;
+  t: Dict;
+  minutes: number;
+  late: boolean;
+  fresh: boolean;
+  busy: boolean;
+  can: { cancel: boolean; paid: boolean };
+  onAct: (o: BoardOrder, action: "advance" | "cancel" | "paid") => void;
+}) {
+  const ar = locale === "ar";
+  const sep = ar ? "، " : ", ";
+  const next = o.status === "placed" ? t.admin.board.accept : o.status === "accepted" ? t.admin.board.start : o.status === "preparing" ? t.admin.board.markReady : t.admin.board.complete;
+  const where =
+    o.channel === "dine_in"
+      ? `${t.admin.board.table}${sep}${o.code}`
+      : o.channel === "pickup"
+        ? t.menu.modes.pickup
+        : `${t.menu.modes.delivery}${o.zone ? `${sep}${ar ? o.zone.nameAr : o.zone.nameEn}` : ""}`;
+  // The strip says how urgent it is from across the bar: orange is new, rust is late.
+  const strip = late ? "bg-rust text-paper" : o.status === "placed" ? "bg-deer text-ink" : "bg-olive text-thread";
+  return (
+    <li className={`overflow-hidden rounded-2xl bg-paper ${fresh ? "flash" : ""}`}>
+      <div className={`flex items-center justify-between gap-3 px-4 py-2.5 ${strip}`}>
+        <p className="num text-3xl font-bold whitespace-nowrap" dir="ltr">
+          {o.table ?? o.code}
+        </p>
+        <p className="num text-end text-lg font-semibold whitespace-nowrap">
+          {minutes < 120 ? fmt(t.admin.board.minutes, { n: formatNumber(minutes, locale) }) : fmt(t.admin.board.hours, { n: formatNumber(Math.floor(minutes / 60), locale) })}
+          {late && <span className="block text-sm">{t.admin.board.late}</span>}
+        </p>
+      </div>
+      <div className="p-4">
+        <p>
+          <span className="font-semibold">{o.customerName}</span>
+          <span className="block text-ink-soft">{where}</span>
+        </p>
+        <ul className="mt-3 space-y-2.5 border-t border-line pt-3">
+          {o.items.map((it, i) => (
+            <li key={i} className="flex gap-2.5 text-lg leading-snug">
+              <span className="num font-bold">{formatNumber(it.quantity, locale)}×</span>
+              <span>
+                <span className="font-semibold">{ar ? it.nameAr : it.nameEn}</span>
+                {it.modifiers.length > 0 && <span className="block text-base text-ink-soft">{it.modifiers.map((m) => (ar ? m.nameAr : m.nameEn)).join(sep)}</span>}
+                {it.notes && <span className="block text-base font-medium text-rust">“{it.notes}”</span>}
+              </span>
+            </li>
+          ))}
+        </ul>
+        {o.notes && <p className="mt-3 rounded-xl bg-paper-deep p-3 font-medium">{o.notes}</p>}
+        {o.address && (
+          <p className="mt-3">
+            {[o.address.line, o.address.landmark].filter(Boolean).join(sep)}
+            {o.customerPhone && (
+              <a href={`tel:${o.customerPhone}`} dir="ltr" className="num link block min-h-11 py-2 rtl:text-right">
+                {o.customerPhone}
+              </a>
+            )}
+          </p>
+        )}
+        <div className="mt-3 flex items-center justify-between gap-3 border-t border-line pt-3">
+          <span className="num text-lg font-semibold">{formatEGP(o.totalPiasters, locale)}</span>
+          <span className={o.paymentStatus === "paid" ? "text-ink-soft" : "font-semibold text-rust"}>{o.paymentStatus === "paid" ? t.admin.board.paid : t.admin.board.unpaid}</span>
+        </div>
+        <button disabled={busy} onClick={() => onAct(o, "advance")} className="btn btn-olive mt-3 w-full !min-h-14 text-lg">
+          {next}
+        </button>
+        {((can.paid && o.paymentMethod === "cash" && o.paymentStatus === "unpaid") || (can.cancel && ["placed", "accepted", "preparing"].includes(o.status))) && (
+          <div className="mt-2 flex gap-2">
+            {can.paid && o.paymentMethod === "cash" && o.paymentStatus === "unpaid" && (
+              <button disabled={busy} onClick={() => onAct(o, "paid")} className="btn btn-sm btn-line flex-1">
+                {t.admin.board.markPaid}
+              </button>
+            )}
+            {can.cancel && ["placed", "accepted", "preparing"].includes(o.status) && (
+              <button disabled={busy} onClick={() => onAct(o, "cancel")} className="btn btn-sm flex-1 text-rust hover:bg-paper-deep">
+                {t.admin.board.cancel}
+              </button>
             )}
           </div>
         )}
       </div>
-
-      {data.orders.length === 0 ? (
-        <div className="flex flex-col items-center py-24 text-ink-soft">
-          <Mascot className="h-32 w-32 text-ink" />
-          <p className="mt-4">{t.admin.board.empty}</p>
-        </div>
-      ) : (
-        <div className="grid gap-4 md:grid-cols-3">
-          {cols.map((col) => {
-            const list = data.orders.filter((o) => (col.statuses as readonly string[]).includes(o.status));
-            return (
-              <section key={col.key} aria-label={col.label}>
-                <h2 className="micro mb-2 flex justify-between">
-                  <span>{col.label}</span>
-                  <span className="num">{list.length}</span>
-                </h2>
-                <ul className="space-y-3">
-                  {list.map((o) => {
-                    const mins = Math.floor((now - new Date(o.createdAt).getTime()) / 60_000);
-                    const late = mins >= data.lateThresholdMinutes && o.status !== "ready";
-                    return (
-                      <li key={o.id} className={`rounded-2xl border bg-white/70 p-4 ${late ? "border-2 border-ink" : "border-line"} ${flashIds.has(o.id) ? "flash" : ""}`}>
-                        <div className="flex items-start justify-between gap-2">
-                          <div>
-                            <p className="display num text-3xl" dir="ltr">
-                              {o.table ?? o.code}
-                            </p>
-                            <p className="text-sm text-ink-soft">
-                              {o.channel === "dine_in" ? `${o.code} · ${ar ? "ترابيزة" : "Table"}` : o.channel === "pickup" ? (ar ? "استلام" : "Pickup") : `${ar ? "توصيل" : "Delivery"}${o.zone ? ` · ${ar ? o.zone.nameAr : o.zone.nameEn}` : ""}`}
-                              {" · "}
-                              {o.customerName}
-                            </p>
-                          </div>
-                          <div className="text-end">
-                            <p className={`num text-lg font-semibold ${late ? "underline decoration-2" : ""}`}>{fmt(t.admin.board.minutes, { n: mins })}</p>
-                            {late && <p className="micro text-ink">{t.admin.board.late}</p>}
-                          </div>
-                        </div>
-                        <ul className="mt-3 space-y-1.5">
-                          {o.items.map((it, i) => (
-                            <li key={i} className="text-lg leading-snug">
-                              <span className="num font-semibold">{it.quantity}×</span> {ar ? it.nameAr : it.nameEn}
-                              {it.modifiers.length > 0 && <span className="block text-base text-ink-soft">{it.modifiers.map((m) => (ar ? m.nameAr : m.nameEn)).join(" · ")}</span>}
-                              {it.notes && <span className="block text-base">“{it.notes}”</span>}
-                            </li>
-                          ))}
-                        </ul>
-                        {o.notes && <p className="mt-2 rounded-lg bg-sand/60 p-2 text-sm">{o.notes}</p>}
-                        {o.address && (
-                          <p className="mt-2 text-sm">
-                            {o.address.line}
-                            {o.address.landmark ? ` · ${o.address.landmark}` : ""} {o.customerPhone && <span dir="ltr">· {o.customerPhone}</span>}
-                          </p>
-                        )}
-                        <div className="mt-3 flex items-center justify-between text-sm">
-                          <span className="num">{formatEGP(o.totalPiasters, locale)}</span>
-                          <span className={o.paymentStatus === "paid" ? "" : "font-semibold"}>{o.paymentStatus === "paid" ? t.admin.board.paid : t.admin.board.unpaid}</span>
-                        </div>
-                        <div className="mt-3 flex gap-2">
-                          <button
-                            disabled={busy.has(o.id)}
-                            onClick={() => act(o, "advance")}
-                            className="min-h-14 flex-1 rounded-xl bg-ink text-lg font-semibold text-paper active:scale-[0.99] disabled:opacity-50"
-                          >
-                            {nextLabel(o.status)}
-                          </button>
-                          {can.paid && o.paymentMethod === "cash" && o.paymentStatus === "unpaid" && (
-                            <button disabled={busy.has(o.id)} onClick={() => act(o, "paid")} className="min-h-14 rounded-xl border border-ink px-3 text-sm">
-                              {t.admin.board.markPaid}
-                            </button>
-                          )}
-                          {can.cancel && ["placed", "accepted", "preparing"].includes(o.status) && (
-                            <button disabled={busy.has(o.id)} onClick={() => act(o, "cancel")} className="min-h-14 rounded-xl px-3 text-sm underline underline-offset-4">
-                              {t.admin.board.cancel}
-                            </button>
-                          )}
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </section>
-            );
-          })}
-        </div>
-      )}
-    </div>
+    </li>
   );
 }

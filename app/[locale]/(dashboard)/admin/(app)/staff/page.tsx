@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { sql } from "drizzle-orm";
+import { PageHead } from "@/components/admin/PageHead";
 import { StaffRow } from "@/components/admin/StaffRow";
 import { requirePage } from "@/lib/auth/page";
 import { db } from "@/lib/db";
@@ -22,10 +23,11 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   const pending = rows.rows.filter((r) => !r.role);
   const staff = rows.rows.filter((r) => r.role);
   return (
-    <div className="mx-auto max-w-3xl space-y-10">
+    <div className="max-w-4xl space-y-10">
+      <PageHead title={t.admin.nav.staff} />
       {pending.length > 0 && (
-        <section>
-          <h2 className="micro">{t.admin.staff.pending}</h2>
+        <section className="rounded-3xl bg-paper-deep p-5 sm:p-7 [&_.field]:bg-paper">
+          <h2 className="text-xl font-bold">{t.admin.staff.pending}</h2>
           <ul className="divide-y divide-line">
             {pending.map((r) => (
               <StaffRow key={r.id} userId={r.id} email={r.email} name={r.name} role={null} labels={labels} self={false} />
@@ -34,7 +36,6 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
         </section>
       )}
       <section>
-        <h2 className="micro">{t.admin.nav.staff}</h2>
         <ul className="divide-y divide-line">
           {staff.map((r) => (
             <StaffRow key={r.id} userId={r.id} email={r.email} name={r.name} role={r.role} labels={labels} self={r.id === me.userId} />

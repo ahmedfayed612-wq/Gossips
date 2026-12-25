@@ -11,8 +11,9 @@ export function SimpleForm({ action, children, savedLabel, className = "" }: { a
       <fieldset disabled={pending} className="contents">
         {children}
       </fieldset>
-      {state?.ok && <span className="text-sm">{savedLabel}</span>}
-      {state && !state.ok && <span className="text-sm">{state.error}</span>}
+      <span role="status" className={state && !state.ok ? "text-rust" : ""}>
+        {state?.ok ? savedLabel : state ? state.error : ""}
+      </span>
     </form>
   );
 }

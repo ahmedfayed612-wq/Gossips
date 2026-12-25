@@ -77,8 +77,8 @@ export function PollCard({ locale, t, pollId, question, initial }: { locale: Loc
 
   const shown = results ?? initial;
   return (
-    <div className="rounded-3xl bg-sand px-6 py-7">
-      <h3 className="serif text-3xl">{question}</h3>
+    <div className="rounded-3xl bg-paper-deep p-6 sm:p-9">
+      <h3 className="title text-3xl">{question}</h3>
       {mine && <p className="mt-1 text-sm text-ink-soft">{t.poll.thanks}</p>}
       <ul className="mt-5 space-y-2">
         {shown.options.map((o) => {
@@ -88,9 +88,9 @@ export function PollCard({ locale, t, pollId, question, initial }: { locale: Loc
               <button
                 disabled={!!mine || busy}
                 onClick={() => vote(o.id)}
-                className={`relative flex min-h-12 w-full items-center justify-between overflow-hidden rounded-xl border px-4 text-start ${mine === o.id ? "border-ink" : "border-ink/20"} disabled:cursor-default`}
+                className={`relative flex min-h-12 w-full items-center justify-between overflow-hidden rounded-xl bg-paper px-4 text-start ${mine === o.id ? "font-bold" : ""} disabled:cursor-default`}
               >
-                {mine && <span className="absolute inset-y-0 start-0 bg-blush/70 transition-[width] duration-700" style={{ width: `${pct}%` }} aria-hidden />}
+                {mine && <span className="absolute inset-y-0 start-0 bg-deer/50 transition-[width] duration-700" style={{ width: `${pct}%` }} aria-hidden />}
                 <span className="relative">{ar ? o.labelAr : o.labelEn}</span>
                 {mine && <span className="num relative text-sm">{formatNumber(pct, locale)}%</span>}
               </button>
@@ -101,7 +101,7 @@ export function PollCard({ locale, t, pollId, question, initial }: { locale: Loc
       {mine && (
         <div className="mt-4 flex items-center justify-between">
           <span className="num text-xs text-ink-soft">{fmt(t.poll.votes, { n: formatNumber(shown.total, locale) })}</span>
-          <button onClick={share} className="min-h-11 rounded-full bg-ink px-5 text-sm text-paper">
+          <button onClick={share} className="btn btn-sm btn-olive">
             {t.poll.share}
           </button>
         </div>

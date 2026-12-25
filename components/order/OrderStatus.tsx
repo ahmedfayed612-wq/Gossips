@@ -7,7 +7,9 @@ import { fmt } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/config";
 import { formatEGP, formatNumber, formatTime } from "@/lib/money";
 import { subscribeJson } from "@/lib/realtime";
-import { Mascot, type MascotMood } from "@/components/ui/Mascot";
+import { CrossMark, Stitch, StitchText } from "@/components/ui/Stitch";
+import { LangSwitch } from "@/components/ui/LangSwitch";
+import { Wordmark } from "@/components/ui/Wordmark";
 
 const STEPS = ["placed", "accepted", "preparing", "ready"] as const;
 
@@ -45,10 +47,11 @@ export function OrderStatus({
   }, [order.status]);
 
   const s = order.status;
-  const mood: MascotMood =
-    s === "ready" ? "ready" : s === "preparing" || s === "accepted" ? "preparing" : s === "cancelled" || s === "payment_failed" ? "sad" : ["served", "picked_up", "delivered"].includes(s) ? "done" : "placed";
   const stepIndex = STEPS.indexOf(s as (typeof STEPS)[number]);
-  const reached = (i: number) => (stepIndex === -1 ? ["served", "picked_up", "delivered", "out_for_delivery"].includes(s) : i <= stepIndex);
+  const finished = ["served", "picked_up", "delivered"].includes(s);
+  const stopped = ["cancelled", "refunded", "payment_failed", "payment_pending"].includes(s);
+  // How far along the thread the deer has walked, 0 to 3.
+  const at = finished || s === "out_for_delivery" ? 3 : Math.max(0, stepIndex);
   const line =
     s === "ready"
       ? order.channel === "dine_in"
@@ -72,84 +75,96 @@ export function OrderStatus({
   }
 
   return (
-    <div className="mx-auto max-w-lg px-5 pt-6 pb-16">
-      <div className="flex flex-col items-center text-center" aria-live="polite">
-        <Mascot mood={mood} className={`h-36 w-36 ${s === "preparing" ? "bob" : ""}`} />
-        <h1 className="serif mt-2 text-4xl">{t.order.statuses[s]}</h1>
-        {line && <p className="mt-1 text-ink-soft">{line}</p>}
-      </div>
+    <div className="min-h-dvh bg-paper">
+      <div className="bg-olive text-thread">
+        <header className="mx-auto flex max-w-[60rem] items-center justify-between px-5 py-2 lg:py-3">
+          <Link href={`/${locale}`} aria-label={t.nav.home} className="flex min-h-11 items-center">
+            <Wordmark className="h-6 lg:h-8" />
+          </Link>
+          <LangSwitch locale={locale} label={t.nav.switchLang} />
+        </header>
 
-      {s === "ready" && order.channel !== "dine_in" ? (
-        <div className="mt-6 rounded-3xl bg-blush px-6 py-8 text-center">
-          <p className="label text-ink">{t.order.code}</p>
-          <p className="display num mt-2 text-6xl" dir="ltr">
-            {order.pickupCode}
-          </p>
-        </div>
-      ) : (
-        <div className="mt-6 text-center">
-          <p className="label">{order.tableLabel ? fmt(t.menu.modes.dine_in, { table: order.tableLabel }) : t.order.code}</p>
-          <p className="display num mt-1 text-4xl" dir="ltr">
-            {order.pickupCode}
-          </p>
-          {order.quotedReadyAt && !["cancelled", "served", "picked_up", "delivered"].includes(s) && (
-            <p className="num mt-2 text-sm text-ink-soft">{fmt(t.order.eta, { time: formatTime(order.quotedReadyAt, locale) })}</p>
+        <div className="mx-auto max-w-[60rem] px-5 pt-8 pb-14 lg:pt-14 lg:pb-20">
+          <div aria-live="polite">
+            <h1 className="title text-5xl lg:text-7xl">{t.order.statuses[s]}</h1>
+            {line && <p className="mt-3 text-xl">{line}</p>}
+          </div>
+
+          <div className="mt-10">
+            <p className="text-thread-soft">{order.tableLabel ? fmt(t.menu.modes.dine_in, { table: order.tableLabel }) : t.order.code}</p>
+            <div dir="ltr" className={`mt-3 flex rtl:justify-end ${s === "ready" ? "text-deer" : "text-thread"}`}>
+              <StitchText text={order.pickupCode} className="h-24 w-auto sm:h-32 lg:h-40" fallbackClassName="num text-7xl font-bold" />
+            </div>
+            {order.quotedReadyAt && !finished && !stopped && s !== "ready" && <p className="num mt-5 text-lg">{fmt(t.order.eta, { time: formatTime(order.quotedReadyAt, locale) })}</p>}
+          </div>
+
+          {!stopped && (
+            <div className="mt-12">
+              {/* The deer from the cup walks the thread, one stop per status. */}
+              <div aria-hidden className="relative h-14 lg:h-16">
+                <div className="absolute bottom-0 text-deer transition-[inset-inline-start] duration-1000 ease-[var(--ease-slow)]" style={{ insetInlineStart: `calc(${(at / 4) * 100}% + 12.5% - 2rem)` }}>
+                  <Stitch art="deer" className="h-14 w-auto ltr:-scale-x-100 lg:h-16" />
+                </div>
+              </div>
+              <div aria-hidden className="knit knit-edge knit-thread mt-1 h-3.5" />
+              <ol className="mt-3 grid grid-cols-4 text-center text-sm sm:text-base">
+                {STEPS.map((step, i) => (
+                  <li key={step} aria-current={i === at || undefined} className={i === at ? "font-bold" : i < at ? "" : "text-thread-soft"}>
+                    {t.order.statuses[step]}
+                  </li>
+                ))}
+              </ol>
+            </div>
           )}
         </div>
-      )}
+      </div>
 
-      <ol className="mt-8 grid grid-cols-4 gap-2" aria-label="progress">
-        {STEPS.map((step, i) => (
-          <li key={step} className="text-center">
-            <span className={`fast block h-1.5 rounded-full ${reached(i) ? "bg-ink" : "bg-line"}`} />
-            <span className={`mt-2 block text-[11px] ${reached(i) ? "" : "text-ink-soft"}`}>{t.order.statuses[step]}</span>
-          </li>
-        ))}
-      </ol>
-
-      <section className="mt-10">
-        <h2 className="label mb-2">{t.order.items}</h2>
-        <ul className="divide-y divide-line text-sm">
-          {order.items.map((it, i) => (
-            <li key={i} className="flex justify-between gap-3 py-2">
-              <span>
-                <span className="num">{formatNumber(it.quantity, locale)}×</span> {ar ? it.nameAr : it.nameEn}
-                {it.modifiers.length > 0 && <span className="block text-xs text-ink-soft">{it.modifiers.map((m) => (ar ? m.nameAr : m.nameEn)).join(" · ")}</span>}
-              </span>
-              <span className="num">{formatEGP(it.lineTotalPiasters, locale)}</span>
-            </li>
-          ))}
-          <li className="flex justify-between py-2 font-semibold">
+      <div className="mx-auto grid max-w-[60rem] gap-10 px-5 py-12 lg:grid-cols-2 lg:gap-16 lg:py-16">
+        <section>
+          <h2 className="text-xl font-bold">{t.order.items}</h2>
+          <ul className="mt-3 divide-y divide-line">
+            {order.items.map((it, i) => (
+              <li key={i} className="flex justify-between gap-4 py-3">
+                <span>
+                  <span className="num">{formatNumber(it.quantity, locale)}×</span> {ar ? it.nameAr : it.nameEn}
+                  {it.modifiers.length > 0 && <span className="block text-sm text-ink-soft">{it.modifiers.map((m) => (ar ? m.nameAr : m.nameEn)).join(ar ? "، " : ", ")}</span>}
+                </span>
+                <span className="num">{formatEGP(it.lineTotalPiasters, locale)}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="flex justify-between gap-4 border-t-2 border-ink pt-3 text-xl font-bold">
             <span>{t.checkout.total}</span>
             <span className="num">{formatEGP(order.totalPiasters, locale)}</span>
-          </li>
-        </ul>
-      </section>
-
-      {order.stamps !== null && (
-        <section className="mt-8 rounded-2xl bg-sand/60 p-5">
-          <h2 className="label">{t.order.stamps}</h2>
-          <div className="mt-3 flex gap-2" aria-label={fmt(t.loyalty.stamps, { n: stamps % loyaltyGoal, goal: loyaltyGoal })}>
-            {Array.from({ length: loyaltyGoal }, (_, i) => (
-              <span key={i} className={`size-8 rounded-full border ${i < stamps % loyaltyGoal ? "border-ink bg-blush" : "border-line"}`} />
-            ))}
-          </div>
-          <p className="num mt-2 text-sm">{fmt(t.loyalty.stamps, { n: formatNumber(stamps % loyaltyGoal, locale), goal: formatNumber(loyaltyGoal, locale) })}</p>
+          </p>
         </section>
-      )}
 
-      <div className="mt-8 grid gap-3">
-        {whatsapp && (
-          <a href={`https://wa.me/${whatsapp}?text=${waText}`} target="_blank" rel="noopener noreferrer" className="flex min-h-12 items-center justify-center rounded-full border border-ink px-6">
-            {t.order.whatsapp}
-          </a>
-        )}
-        <button onClick={share} className="flex min-h-12 items-center justify-center rounded-full border border-line px-6">
-          {t.order.share}
-        </button>
-        <Link href={`/${locale}/menu`} className="flex min-h-12 items-center justify-center text-sm underline underline-offset-4">
-          {t.order.newOrder}
-        </Link>
+        <div>
+          {order.stamps !== null && (
+            <section className="rounded-3xl bg-rust-deep p-6 text-thread">
+              <h2 className="text-xl font-bold">{t.order.stamps}</h2>
+              <div aria-hidden className="mt-4 grid grid-cols-6 gap-3">
+                {Array.from({ length: loyaltyGoal }, (_, i) => (
+                  <CrossMark key={i} on={i < stamps % loyaltyGoal} className="w-full max-w-11" />
+                ))}
+              </div>
+              <p className="num mt-4">{fmt(t.loyalty.stamps, { n: formatNumber(stamps % loyaltyGoal, locale), goal: formatNumber(loyaltyGoal, locale) })}</p>
+            </section>
+          )}
+          <div className="mt-6 grid gap-3 sm:grid-cols-2">
+            <Link href={`/${locale}/menu`} className="btn btn-olive">
+              {t.order.newOrder}
+            </Link>
+            <button onClick={share} className="btn btn-line">
+              {t.order.share}
+            </button>
+            {whatsapp && (
+              <a href={`https://wa.me/${whatsapp}?text=${waText}`} target="_blank" rel="noopener noreferrer" className="btn btn-line sm:col-span-2">
+                {t.order.whatsapp}
+              </a>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );
